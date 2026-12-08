@@ -1,11 +1,9 @@
 import "server-only";
-import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 export const SESSION_COOKIE = "one10_studio";
-export const OTP_COOKIE = "one10_studio_otp";
 const MAX_AGE = 60 * 60 * 24 * 12;
-const OTP_MAX_AGE = 60 * 10;
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function adminPassword() {
@@ -30,24 +28,6 @@ export function passwordsMatch(input: string, expected: string) {
 
 export function emailsMatch(input: string, expected: string) {
   return passwordsMatch(input.trim().toLowerCase(), expected.trim().toLowerCase());
-}
-
-export function newLoginCode() {
-  return randomInt(0, 1_000_000).toString().padStart(6, "0");
-}
-
-export function hashLoginCode(secret: string, code: string) {
-  return createHash("sha256").update(`one10-otp-v1:${secret}:${code}`).digest("hex");
-}
-
-export function codesMatch(input: string, expectedHash: string, secret: string) {
-  const digits = input.replace(/\s/g, "");
-  if (!/^\d{6}$/.test(digits)) return false;
-  const actual = hashLoginCode(secret, digits);
-  const a = Buffer.from(actual);
-  const b = Buffer.from(expectedHash);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
 }
 
 function sign(secret: string, payload: string) {
@@ -83,10 +63,6 @@ export function sessionCookieOptions(secure: boolean) {
   return cookieBase(secure, MAX_AGE);
 }
 
-export function otpCookieOptions(secure: boolean) {
-  return cookieBase(secure, OTP_MAX_AGE);
-}
-
 export function clearedCookie(secure: boolean) {
   return cookieBase(secure, 0);
 }
@@ -108,24 +84,6 @@ export function verifySessionToken(token: string, secret: string) {
   const exp = Number(expRaw);
   if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
   return signedEqual(sig, sign(secret, `v2.${expRaw}.${nonce}`));
-}
-
-export function createPendingToken(secret: string, codeId: string) {
-  const exp = Math.floor(Date.now() / 1000) + OTP_MAX_AGE;
-  const payload = `otp.${codeId}.${exp}`;
-  return `${payload}.${sign(secret, payload)}`;
-}
-
-export function readPendingToken(token: string, secret: string) {
-  const parts = token.split(".");
-  if (parts.length !== 4) return null;
-  const [kind, codeId, expRaw, sig] = parts;
-  if (kind !== "otp" || !codeId || !expRaw || !sig) return null;
-  if (!/^[a-zA-Z0-9-]{8,80}$/.test(codeId) || !/^\d+$/.test(expRaw)) return null;
-  const exp = Number(expRaw);
-  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return null;
-  if (!signedEqual(sig, sign(secret, `otp.${codeId}.${expRaw}`))) return null;
-  return codeId;
 }
 
 export async function readSession() {

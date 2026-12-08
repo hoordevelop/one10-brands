@@ -15,7 +15,7 @@ Do not set `DATABASE_URL` on this machine. With it unset, inquiries and Studio e
 
 Open `/admin` after `ADMIN_EMAIL` and `ADMIN_PASSWORD` are both set. If either is missing, the panel says it is not configured.
 
-Sign-in asks for that email, then the password, then a one-time code. The code is emailed with Resend only when `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `ADMIN_EMAIL` are set. If email is not configured, the panel says the code was not sent and does not sign you in.
+Sign-in asks for that email and the password. It does not send a code.
 
 - Overview, pages, contact, services, portfolio, FAQs, testimonials, and inquiries.
 - Domain: the live response from tackle.fit and from the current public URL. There is no registrar or Vercel API.

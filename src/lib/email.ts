@@ -1,5 +1,4 @@
 import "server-only";
-import { adminEmail } from "@/lib/auth";
 import { logError } from "@/lib/log";
 
 export type InquiryMail = {
@@ -22,54 +21,6 @@ export function emailConfig() {
     from,
     to,
   };
-}
-
-export function adminCodeReady() {
-  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
-  const from = process.env.RESEND_FROM_EMAIL?.trim() ?? "";
-  const to = adminEmail();
-  return {
-    ready: apiKey !== "" && from !== "" && to !== "",
-    apiKey,
-    from,
-    to,
-  };
-}
-
-export async function sendAdminLoginCode(code: string): Promise<"sent" | "not_configured" | "failed"> {
-  const config = adminCodeReady();
-  if (!config.ready) return "not_configured";
-  const text = [
-    "Your One10 admin sign-in code is:",
-    "",
-    code,
-    "",
-    "It expires in 10 minutes.",
-    "If you did not try to sign in, you can ignore this email.",
-  ].join("\n");
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${config.apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: config.from,
-        to: [config.to],
-        subject: "Your One10 sign-in code",
-        text,
-      }),
-    });
-    if (!response.ok) {
-      logError("resend", new Error(`admin code status ${response.status}`));
-      return "failed";
-    }
-    return "sent";
-  } catch (error) {
-    logError("resend", error);
-    return "failed";
-  }
 }
 
 export async function sendInquiryEmail(inquiry: InquiryMail): Promise<"sent" | "not_configured" | "failed"> {

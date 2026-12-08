@@ -42,10 +42,8 @@ export function SignOut() {
 
 export function LoginForm({ locked }: { locked: boolean }) {
   const router = useRouter();
-  const [step, setStep] = useState<"email" | "password" | "code">("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -58,31 +56,17 @@ export function LoginForm({ locked }: { locked: boolean }) {
       className="mt-8 space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
-        setMessage("");
-        if (step === "email") {
-          if (!email.trim()) {
-            setMessage("Enter the owner email.");
-            return;
-          }
-          setStep("password");
-          return;
-        }
         setBusy(true);
+        setMessage("");
         try {
           const response = await fetch("/api/admin/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(step === "code" ? { step: "code", code } : { email, password }),
+            body: JSON.stringify({ email, password }),
           });
-          const data = (await response.json()) as { ok?: boolean; error?: string; step?: string };
+          const data = (await response.json()) as { ok?: boolean; error?: string };
           if (!response.ok || !data.ok) {
             setMessage(data.error || "Sign in failed.");
-            return;
-          }
-          if (data.step === "code") {
-            setPassword("");
-            setStep("code");
-            setMessage("Enter the code from your email.");
             return;
           }
           router.push("/admin");
@@ -94,65 +78,33 @@ export function LoginForm({ locked }: { locked: boolean }) {
         }
       }}
     >
-      {step === "email" ? (
-        <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="email">
-          Email
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            required
-            className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-      ) : null}
-      {step === "password" ? (
-        <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="password">
-          Password
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
-      ) : null}
-      {step === "code" ? (
-        <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="code">
-          One-time code
-          <input
-            id="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            required
-            className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm tracking-[0.3em] normal-case"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-        </label>
-      ) : null}
+      <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="email">
+        Email
+        <input
+          id="email"
+          type="email"
+          autoComplete="username"
+          required
+          className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      </label>
+      <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="password">
+        Password
+        <input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+      </label>
       <button type="submit" disabled={busy} className="min-h-11 bg-red px-5 text-xs tracking-[0.16em] text-white uppercase">
-        {busy ? "Checking" : step === "email" ? "Continue" : step === "password" ? "Send code" : "Sign in"}
+        {busy ? "Checking" : "Sign in"}
       </button>
-      {step !== "email" ? (
-        <button
-          type="button"
-          className="block text-sm text-mist"
-          onClick={() => {
-            setMessage("");
-            setPassword("");
-            setCode("");
-            setStep("email");
-          }}
-        >
-          Start again
-        </button>
-      ) : null}
       <p role="status" className="text-sm text-white">
         {message}
       </p>
