@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
-import { SignOut } from "@/components/studio";
-import { adminPassword, readSession } from "@/lib/auth";
+import { AdminFrame } from "@/components/admin-shell";
 import { sql } from "@/lib/db";
+
+export const metadata = { title: "Inquiries" };
 
 type Inquiry = {
   id: string;
@@ -23,23 +23,20 @@ function when(value: string | Date) {
 }
 
 export default async function InquiriesPage() {
-  if (!adminPassword() || !(await readSession())) redirect("/admin/login");
   const inquiries = await sql<Inquiry>(
     `select id, created_at, full_name, business_name, email, whatsapp, service, budget, description, email_status
      from inquiries order by created_at desc limit 200`,
   );
   return (
-    <div className="py-10">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-5xl">Inquiries</h1>
-        <SignOut />
-      </div>
-      <p className="mt-3 text-sm text-mist">
-        {inquiries.length === 0
-          ? "No inquiries yet. New form submissions are kept here even when email is not connected."
-          : `${inquiries.length} saved. The newest 200 are shown. They are not deleted from Studio.`}
-      </p>
-      <div className="mt-8 space-y-4">
+    <AdminFrame
+      title="Inquiries"
+      lede={
+        inquiries.length === 0
+          ? "No inquiries yet. New form submissions stay here even when email is not connected."
+          : `${inquiries.length} saved. The newest 200 are shown.`
+      }
+    >
+      <div className="space-y-4">
         {inquiries.map((item) => (
           <article key={item.id} className="border border-white/10 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -59,6 +56,6 @@ export default async function InquiriesPage() {
           </article>
         ))}
       </div>
-    </div>
+    </AdminFrame>
   );
 }

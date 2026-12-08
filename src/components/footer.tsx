@@ -38,7 +38,7 @@ export function Footer({ contact }: { contact: PublicContact }) {
             <li><Link href="/contact" className="hover:text-white text-white/80">Contact</Link></li>
             <li><Link href="/privacy" className="hover:text-white text-white/80">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-white text-white/80">Terms</Link></li>
-            <li><Link href="/admin" className="hover:text-white text-white/80">Studio</Link></li>
+            <li><Link href="/admin" className="hover:text-white text-white/80">Admin</Link></li>
           </ul>
         </div>
         <div className="md:col-span-2">

@@ -45,7 +45,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl text-white">Studio</h2>
           <p className="mt-2">
-            The Studio area is for the site owner. It is protected by a password. Inquiry contents are visible there and are not published on the marketing pages.
+            The admin area is for the site owner. It asks for the owner email, a password, and a one-time code sent to that email. Inquiry contents are visible there and are not published on the marketing pages.
           </p>
         </section>
         <section>

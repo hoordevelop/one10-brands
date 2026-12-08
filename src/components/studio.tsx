@@ -42,16 +42,15 @@ export function SignOut() {
 
 export function LoginForm({ locked }: { locked: boolean }) {
   const router = useRouter();
+  const [step, setStep] = useState<"email" | "password" | "code">("email");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   if (locked) {
-    return (
-      <p className="mt-6 text-sm leading-7 text-mist">
-        Studio is locked. Add the ADMIN_PASSWORD secret in Cursor, then publish again. Do not put the password in the repository.
-      </p>
-    );
+    return <p className="mt-6 text-sm leading-7 text-mist">This panel is not configured.</p>;
   }
 
   return (
@@ -59,17 +58,31 @@ export function LoginForm({ locked }: { locked: boolean }) {
       className="mt-8 space-y-4"
       onSubmit={async (event) => {
         event.preventDefault();
-        setBusy(true);
         setMessage("");
+        if (step === "email") {
+          if (!email.trim()) {
+            setMessage("Enter the owner email.");
+            return;
+          }
+          setStep("password");
+          return;
+        }
+        setBusy(true);
         try {
           const response = await fetch("/api/admin/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password }),
+            body: JSON.stringify(step === "code" ? { step: "code", code } : { email, password }),
           });
-          const data = (await response.json()) as { ok?: boolean; error?: string };
+          const data = (await response.json()) as { ok?: boolean; error?: string; step?: string };
           if (!response.ok || !data.ok) {
             setMessage(data.error || "Sign in failed.");
+            return;
+          }
+          if (data.step === "code") {
+            setPassword("");
+            setStep("code");
+            setMessage("Enter the code from your email.");
             return;
           }
           router.push("/admin");
@@ -81,20 +94,65 @@ export function LoginForm({ locked }: { locked: boolean }) {
         }
       }}
     >
-      <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="password">
-        Password
-      </label>
-      <input
-        id="password"
-        type="password"
-        autoComplete="current-password"
-        className="w-full border border-white/15 bg-ink px-3 py-3 text-sm"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-      />
+      {step === "email" ? (
+        <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="email">
+          Email
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            required
+            className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+      ) : null}
+      {step === "password" ? (
+        <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="password">
+          Password
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </label>
+      ) : null}
+      {step === "code" ? (
+        <label className="block text-xs tracking-[0.16em] text-mist uppercase" htmlFor="code">
+          One-time code
+          <input
+            id="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm tracking-[0.3em] normal-case"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+          />
+        </label>
+      ) : null}
       <button type="submit" disabled={busy} className="min-h-11 bg-red px-5 text-xs tracking-[0.16em] text-white uppercase">
-        {busy ? "Checking" : "Enter studio"}
+        {busy ? "Checking" : step === "email" ? "Continue" : step === "password" ? "Send code" : "Sign in"}
       </button>
+      {step !== "email" ? (
+        <button
+          type="button"
+          className="block text-sm text-mist"
+          onClick={() => {
+            setMessage("");
+            setPassword("");
+            setCode("");
+            setStep("email");
+          }}
+        >
+          Start again
+        </button>
+      ) : null}
       <p role="status" className="text-sm text-white">
         {message}
       </p>
@@ -118,13 +176,17 @@ function useStatus() {
   return { message, run };
 }
 
+type Section = "contact" | "services" | "faqs" | "portfolio" | "testimonials";
+
 export function StudioEditor({
+  only,
   contact,
   faqs,
   projects,
   quotes,
   services,
 }: {
+  only?: Section[];
   contact: {
     whatsapp: string;
     email: string;
@@ -146,13 +208,14 @@ export function StudioEditor({
   const [serviceState, setServiceState] = useState(services);
   const status = useStatus();
   const field = "mt-1 w-full border border-white/15 bg-ink px-3 py-2 text-sm";
+  const show = (section: Section) => !only || only.includes(section);
 
   return (
     <div className="space-y-16">
       <p role="status" className="text-sm text-white">
         {status.message}
       </p>
-      <section>
+      {show("contact") ? <section>
         <h2 className="font-display text-4xl text-white">Contact details</h2>
         <p className="mt-2 text-sm text-mist">Leave a field blank to keep the published number and email. Do not save example.com or an all-zero number.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -176,9 +239,9 @@ export function StudioEditor({
         <button type="button" className="mt-4 min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "contact", ...contactState }))}>
           Save contact
         </button>
-      </section>
+      </section> : null}
 
-      <section>
+      {show("services") ? <section>
         <h2 className="font-display text-4xl text-white">Services</h2>
         <p className="mt-2 text-sm text-mist">
           These three fields override the public summary, outcome, and opening paragraph. Detailed sections stay in src/content/services.ts and need a republish. Clearing a field restores the file copy.
@@ -205,9 +268,9 @@ export function StudioEditor({
         <button type="button" className="mt-4 min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "services", items: serviceState }))}>
           Save services
         </button>
-      </section>
+      </section> : null}
 
-      <section>
+      {show("faqs") ? <section>
         <h2 className="font-display text-4xl text-white">FAQs</h2>
         <p className="mt-2 text-sm text-mist">Saving an empty list restores the built-in questions on the public site.</p>
         {faqState.map((item, index) => (
@@ -231,9 +294,9 @@ export function StudioEditor({
             Save FAQs
           </button>
         </div>
-      </section>
+      </section> : null}
 
-      <section>
+      {show("portfolio") ? <section>
         <h2 className="font-display text-4xl text-white">Portfolio</h2>
         <p className="mt-2 text-sm text-mist">Keep Sample checked until the card is a real project. Do not invent results in the summary.</p>
         {projectState.map((item, index) => (
@@ -271,9 +334,9 @@ export function StudioEditor({
             Save portfolio
           </button>
         </div>
-      </section>
+      </section> : null}
 
-      <section>
+      {show("testimonials") ? <section>
         <h2 className="font-display text-4xl text-white">Testimonials</h2>
         <p className="mt-2 text-sm text-mist">Add a quote only after a real client has approved it. The public site hides this section until one is published. There are none by default.</p>
         {quoteState.map((item, index) => (
@@ -302,7 +365,7 @@ export function StudioEditor({
             Save testimonials
           </button>
         </div>
-      </section>
+      </section> : null}
     </div>
   );
 
