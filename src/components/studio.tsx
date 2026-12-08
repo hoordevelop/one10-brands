@@ -2,10 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PortfolioImage } from "@/components/portfolio-image";
 import type { ServiceSlug } from "@/content/catalog";
 
 type Faq = { id: string; question: string; answer: string; published: boolean };
-type Project = { id: string; title: string; summary: string; services: string; sample: boolean; published: boolean };
+type Project = {
+  id: string;
+  title: string;
+  summary: string;
+  services: string;
+  sample: boolean;
+  published: boolean;
+  imageId: string;
+};
 type Quote = { id: string; quote: string; attribution: string; role: string; published: boolean };
 type ServiceEdit = { slug: ServiceSlug; name: string; summary: string; outcome: string; intro: string };
 
@@ -85,7 +94,7 @@ export function LoginForm({ locked }: { locked: boolean }) {
           type="email"
           autoComplete="username"
           required
-          className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
+          className="mt-2 w-full rounded-lg border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
@@ -97,12 +106,12 @@ export function LoginForm({ locked }: { locked: boolean }) {
           type="password"
           autoComplete="current-password"
           required
-          className="mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
+          className="mt-2 w-full rounded-lg border border-white/15 bg-ink px-3 py-3 text-sm normal-case"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
       </label>
-      <button type="submit" disabled={busy} className="min-h-11 bg-red px-5 text-xs tracking-[0.16em] text-white uppercase">
+      <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-red px-5 text-xs tracking-[0.14em] text-white uppercase">
         {busy ? "Checking" : "Sign in"}
       </button>
       <p role="status" className="text-sm text-white">
@@ -158,14 +167,16 @@ export function StudioEditor({
   const [projectState, setProjectState] = useState(projects);
   const [quoteState, setQuoteState] = useState(quotes);
   const [serviceState, setServiceState] = useState(services);
+  const [uploadNote, setUploadNote] = useState("");
   const status = useStatus();
-  const field = "mt-1 w-full border border-white/15 bg-ink px-3 py-2 text-sm";
+  const field = "mt-2 w-full rounded-lg border border-white/10 bg-ink px-3 py-2.5 text-sm text-white";
+  const saveButton = "inline-flex min-h-10 items-center rounded-lg bg-red px-4 text-xs font-semibold tracking-[0.14em] text-white uppercase";
   const show = (section: Section) => !only || only.includes(section);
 
   return (
     <div className="space-y-16">
       <p role="status" className="text-sm text-white">
-        {status.message}
+        {uploadNote || status.message}
       </p>
       {show("contact") ? <section>
         <h2 className="font-display text-4xl text-white">Contact details</h2>
@@ -188,7 +199,7 @@ export function StudioEditor({
             </label>
           ))}
         </div>
-        <button type="button" className="mt-4 min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "contact", ...contactState }))}>
+        <button type="button" className={`mt-4 ${saveButton}`} onClick={() => status.run(() => save({ section: "contact", ...contactState }))}>
           Save contact
         </button>
       </section> : null}
@@ -217,32 +228,46 @@ export function StudioEditor({
             </div>
           ))}
         </div>
-        <button type="button" className="mt-4 min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "services", items: serviceState }))}>
+        <button type="button" className={`mt-4 ${saveButton}`} onClick={() => status.run(() => save({ section: "services", items: serviceState }))}>
           Save services
         </button>
       </section> : null}
 
       {show("faqs") ? <section>
         <h2 className="font-display text-4xl text-white">FAQs</h2>
-        <p className="mt-2 text-sm text-mist">Saving an empty list restores the built-in questions on the public site.</p>
+        <p className="mt-2 text-sm leading-6 text-mist">Add, edit, reorder, or turn a question off. Save to update the public FAQ. Saving an empty list restores the built-in questions.</p>
         {faqState.map((item, index) => (
-          <div key={item.id} className="mt-4 border border-white/10 p-4">
-            <input className={field} value={item.question} onChange={(event) => updateFaq(index, "question", event.target.value)} />
-            <textarea className={field} rows={4} value={item.answer} onChange={(event) => updateFaq(index, "answer", event.target.value)} />
-            <label className="mt-2 flex items-center gap-2 text-sm text-mist">
-              <input type="checkbox" checked={item.published} onChange={(event) => updateFaq(index, "published", event.target.checked)} />
-              Published
+          <div key={item.id} className="mt-4 rounded-xl border border-white/10 bg-panel p-4">
+            <label className="block text-xs tracking-wide text-mist">
+              Question
+              <input className={field} value={item.question} onChange={(event) => updateFaq(index, "question", event.target.value)} />
             </label>
-            <button type="button" className="mt-2 text-xs text-mist" onClick={() => setFaqState(faqState.filter((_, i) => i !== index))}>
-              Remove
-            </button>
+            <label className="mt-3 block text-xs tracking-wide text-mist">
+              Answer
+              <textarea className={field} rows={4} value={item.answer} onChange={(event) => updateFaq(index, "answer", event.target.value)} />
+            </label>
+            <label className="mt-3 flex items-center gap-2 text-sm text-mist">
+              <input type="checkbox" checked={item.published} onChange={(event) => updateFaq(index, "published", event.target.checked)} />
+              Enabled
+            </label>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className="text-sm text-white disabled:text-mist" disabled={index === 0} onClick={() => moveFaq(index, -1)}>
+                Move up
+              </button>
+              <button type="button" className="text-sm text-white disabled:text-mist" disabled={index === faqState.length - 1} onClick={() => moveFaq(index, 1)}>
+                Move down
+              </button>
+              <button type="button" className="text-sm text-mist" onClick={() => setFaqState(faqState.filter((_, i) => i !== index))}>
+                Delete
+              </button>
+            </div>
           </div>
         ))}
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" className="text-sm text-white" onClick={() => setFaqState([...faqState, { id: crypto.randomUUID(), question: "", answer: "", published: true }])}>
             Add question
           </button>
-          <button type="button" className="min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "faqs", items: faqState }))}>
+          <button type="button" className={saveButton} onClick={() => status.run(() => save({ section: "faqs", items: faqState }))}>
             Save FAQs
           </button>
         </div>
@@ -250,39 +275,71 @@ export function StudioEditor({
 
       {show("portfolio") ? <section>
         <h2 className="font-display text-4xl text-white">Portfolio</h2>
-        <p className="mt-2 text-sm text-mist">Keep Sample checked until the card is a real project. Do not invent results in the summary.</p>
+        <p className="mt-2 text-sm leading-6 text-mist">Add a title, description, and an optional image. Hide a card to take it off the public site. Keep Sample checked until the card is a real project.</p>
         {projectState.map((item, index) => (
-          <div key={item.id} className="mt-4 border border-white/10 p-4">
-            <input className={field} value={item.title} onChange={(event) => updateProject(index, "title", event.target.value)} />
-            <textarea className={field} rows={4} value={item.summary} onChange={(event) => updateProject(index, "summary", event.target.value)} />
-            <input className={field} placeholder="Services" value={item.services} onChange={(event) => updateProject(index, "services", event.target.value)} />
-            <label className="mt-2 flex items-center gap-2 text-sm text-mist">
+          <div key={item.id} className="mt-4 rounded-xl border border-white/10 bg-panel p-4">
+            <label className="block text-xs tracking-wide text-mist">
+              Title
+              <input className={field} value={item.title} onChange={(event) => updateProject(index, "title", event.target.value)} />
+            </label>
+            <label className="mt-3 block text-xs tracking-wide text-mist">
+              Description
+              <textarea className={field} rows={4} value={item.summary} onChange={(event) => updateProject(index, "summary", event.target.value)} />
+            </label>
+            <label className="mt-3 block text-xs tracking-wide text-mist">
+              Services
+              <input className={field} value={item.services} onChange={(event) => updateProject(index, "services", event.target.value)} />
+            </label>
+            <div className="mt-3">
+              <p className="text-xs tracking-wide text-mist">Image</p>
+              {item.imageId ? (
+                <PortfolioImage id={item.imageId} alt={item.title || "Project image"} />
+              ) : (
+                <p className="mt-2 text-sm text-mist">No image yet.</p>
+              )}
+              <input
+                className="mt-3 block w-full text-sm text-mist file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-sm file:text-ink"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void uploadImage(index, file);
+                }}
+              />
+              {item.imageId ? (
+                <button type="button" className="mt-2 text-sm text-mist" onClick={() => updateProject(index, "imageId", "")}>
+                  Remove image
+                </button>
+              ) : null}
+            </div>
+            <label className="mt-3 flex items-center gap-2 text-sm text-mist">
               <input type="checkbox" checked={item.sample} onChange={(event) => updateProject(index, "sample", event.target.checked)} />
               Sample
             </label>
             <label className="mt-2 flex items-center gap-2 text-sm text-mist">
               <input type="checkbox" checked={item.published} onChange={(event) => updateProject(index, "published", event.target.checked)} />
-              Published
+              Show on the site
             </label>
-            <button type="button" className="mt-2 text-xs text-mist" onClick={() => setProjectState(projectState.filter((_, i) => i !== index))}>
-              Remove
+            <button type="button" className="mt-3 text-sm text-mist" onClick={() => setProjectState(projectState.filter((_, i) => i !== index))}>
+              Delete
             </button>
           </div>
         ))}
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           <button
             type="button"
             className="text-sm text-white"
             onClick={() =>
               setProjectState([
                 ...projectState,
-                { id: crypto.randomUUID(), title: "", summary: "", services: "", sample: true, published: false },
+                { id: crypto.randomUUID(), title: "", summary: "", services: "", sample: true, published: false, imageId: "" },
               ])
             }
           >
             Add project
           </button>
-          <button type="button" className="min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "portfolio", items: projectState }))}>
+          <button type="button" className={saveButton} onClick={() => status.run(() => save({ section: "portfolio", items: projectState }))}>
             Save portfolio
           </button>
         </div>
@@ -313,7 +370,7 @@ export function StudioEditor({
           >
             Add testimonial
           </button>
-          <button type="button" className="min-h-10 bg-red px-4 text-xs tracking-[0.14em] text-white uppercase" onClick={() => status.run(() => save({ section: "testimonials", items: quoteState }))}>
+          <button type="button" className={saveButton} onClick={() => status.run(() => save({ section: "testimonials", items: quoteState }))}>
             Save testimonials
           </button>
         </div>
@@ -326,6 +383,41 @@ export function StudioEditor({
   }
   function updateFaq(index: number, key: keyof Faq, value: string | boolean) {
     setFaqState(faqState.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
+  }
+  function moveFaq(index: number, direction: -1 | 1) {
+    const next = index + direction;
+    if (next < 0 || next >= faqState.length) return;
+    const copy = [...faqState];
+    const [item] = copy.splice(index, 1);
+    if (!item) return;
+    copy.splice(next, 0, item);
+    setFaqState(copy);
+  }
+  async function uploadImage(index: number, file: File | undefined) {
+    if (!file) return;
+    setUploadNote("");
+    if (file.size > 2_000_000) {
+      setUploadNote("Use an image under 2 MB.");
+      return;
+    }
+    const body = new FormData();
+    body.set("file", file);
+    try {
+      const response = await fetch("/api/admin/media", {
+        method: "POST",
+        headers: { "x-one10-admin": "1" },
+        body,
+      });
+      const data = (await response.json()) as { ok?: boolean; id?: string; error?: string };
+      if (!response.ok || !data.ok || !data.id) {
+        setUploadNote(data.error || "Upload failed.");
+        return;
+      }
+      updateProject(index, "imageId", data.id);
+      setUploadNote("Image stored. Save the portfolio to show it on the site.");
+    } catch {
+      setUploadNote("Upload failed.");
+    }
   }
   function updateProject(index: number, key: keyof Project, value: string | boolean) {
     setProjectState(projectState.map((item, i) => (i === index ? { ...item, [key]: value } : item)));

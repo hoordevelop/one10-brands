@@ -4,6 +4,7 @@ export type PortfolioItem = {
   summary: string;
   services: string;
   sample: boolean;
+  imageId?: string | null;
 };
 
 /**

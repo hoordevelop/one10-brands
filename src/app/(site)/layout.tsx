@@ -1,6 +1,6 @@
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { Intro, Particles } from "@/components/motion";
+import { Intro } from "@/components/motion";
 import { getPublicContact } from "@/lib/content-store";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -11,7 +11,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       <Intro />
-      <Particles />
       <div className="grain" aria-hidden />
       <div className="relative z-10 flex min-h-screen flex-col">
         <Header />

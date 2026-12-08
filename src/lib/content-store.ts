@@ -72,19 +72,32 @@ export async function getPublicContact(): Promise<PublicContact> {
 }
 
 export async function getFaqs(): Promise<FaqItem[]> {
-  const stored = await rows<{ id: string; question: string; answer: string }>(
-    "select id, question, answer from faqs where published = true order by sort_order asc, question asc",
+  const stored = await rows<{ id: string; question: string; answer: string; published: boolean }>(
+    "select id, question, answer, published from faqs order by sort_order asc, question asc",
   );
-  if (!stored || stored.length === 0) return defaultFaqs;
-  return stored;
+  if (!stored) return defaultFaqs;
+  if (stored.length === 0) return defaultFaqs;
+  return stored
+    .filter((item) => Boolean(item.published))
+    .map(({ id, question, answer }) => ({ id, question, answer }));
 }
 
 export async function getPortfolio(): Promise<PortfolioItem[]> {
-  const stored = await rows<PortfolioItem>(
-    "select id, title, summary, services, sample from portfolio_items where published = true order by sort_order asc, title asc",
+  const stored = await rows<PortfolioItem & { image_id?: string | null }>(
+    "select id, title, summary, services, sample, published, image_id from portfolio_items order by sort_order asc, title asc",
   );
-  if (!stored || stored.length === 0) return samplePortfolio;
-  return stored.map((item) => ({ ...item, sample: Boolean(item.sample) }));
+  if (!stored) return samplePortfolio;
+  if (stored.length === 0) return samplePortfolio;
+  return stored
+    .filter((item) => Boolean((item as { published?: boolean }).published))
+    .map((item) => ({
+      id: item.id,
+      title: item.title,
+      summary: item.summary,
+      services: item.services,
+      sample: Boolean(item.sample),
+      imageId: item.image_id || null,
+    }));
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {

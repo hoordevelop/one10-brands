@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { HeroScene } from "@/components/hero-scene";
 import { Counters, HeroGlow, Reveal, Tilt } from "@/components/motion";
 import { ButtonLink, Eyebrow } from "@/components/ui";
+import { PortfolioImage } from "@/components/portfolio-image";
 import { getFaqs, getPortfolio, getPublicContact, getServices, getTestimonials } from "@/lib/content-store";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -44,7 +45,7 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-6xl items-end gap-12 px-5 pt-16 pb-20 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <Eyebrow>Digital growth partner</Eyebrow>
-            <h1 className="mt-6 max-w-4xl font-display text-[clamp(3.4rem,8vw,7.2rem)] leading-[0.84] tracking-tight text-white">
+            <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.7rem,8vw,6.4rem)] leading-[0.88] tracking-tight text-white">
               WE BUILD BRANDS.
               <span className="block text-white">WE CREATE GROWTH.</span>
             </h1>
@@ -73,18 +74,17 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="overflow-hidden border-y border-white/10 bg-panel/40">
-        <div className="marquee-track flex w-max gap-10 py-4">
-          {[...catalog, ...catalog].map((item, index) => (
-            <span key={`${item.slug}-${index}`} className="font-display text-2xl tracking-[0.18em] text-white/70">
+      <div className="border-y border-white/10 bg-panel">
+        <div className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-4">
+          {catalog.map((item) => (
+            <span key={item.slug} className="text-[0.72rem] tracking-[0.16em] text-white/70 uppercase">
               {item.name}
-              <span className="mx-10 text-red">/</span>
             </span>
           ))}
         </div>
       </div>
 
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-24 lg:grid-cols-12">
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:py-24 lg:grid-cols-12">
         <Reveal className="lg:col-span-7">
           <Eyebrow>The company</Eyebrow>
           <h2 className="mt-4 font-display text-5xl leading-none text-white sm:text-6xl">
@@ -108,7 +108,7 @@ export default async function HomePage() {
       </section>
 
       <section className="border-t border-white/10 bg-panel/30">
-        <div className="mx-auto max-w-6xl px-5 py-24">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Eyebrow>Services</Eyebrow>
@@ -121,7 +121,7 @@ export default async function HomePage() {
           <div className="mt-12 grid gap-4 md:grid-cols-2">
             {featured.map((service, index) => (
               <Tilt key={service.slug}>
-                <Link href={`/services/${service.slug}`} className="group block h-full border border-white/10 bg-ink p-6 transition hover:border-red">
+                  <Link href={`/services/${service.slug}`} className="group block h-full border border-white/10 bg-ink p-6 transition hover:border-red/80">
                   <p className="type-3d font-display text-3xl text-red">{String(index + 1).padStart(2, "0")}</p>
                   <h3 className="type-3d mt-4 font-display text-4xl text-white">{service.name}</h3>
                   <p className="mt-3 text-sm leading-7 text-mist">{service.summary}</p>
@@ -133,7 +133,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="why" className="mx-auto max-w-6xl px-5 py-24">
+      <section id="why" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <Eyebrow>Why One10</Eyebrow>
         <h2 className="mt-4 max-w-3xl font-display text-5xl text-white sm:text-6xl">A team you can brief once.</h2>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -149,7 +149,7 @@ export default async function HomePage() {
       </section>
 
       <section id="process" className="border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-5 py-24">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <Eyebrow>Our process</Eyebrow>
           <h2 className="mt-4 font-display text-5xl text-white sm:text-6xl">Five stages. No mystery middle.</h2>
           <ol className="mt-12 grid gap-6 lg:grid-cols-5">
@@ -169,7 +169,7 @@ export default async function HomePage() {
       </section>
 
       <section className="bg-panel/40">
-        <div className="mx-auto max-w-6xl px-5 py-24">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Eyebrow>Portfolio</Eyebrow>
@@ -182,14 +182,17 @@ export default async function HomePage() {
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {portfolio.slice(0, 3).map((item) => (
               <Tilt key={item.id}>
-                <article className="h-full border border-white/10 bg-ink p-6">
-                  {item.sample ? (
-                    <p className="text-[0.68rem] tracking-[0.2em] text-white uppercase">
-                      <span className="bg-red px-1.5 py-0.5">Sample</span>
-                    </p>
-                  ) : null}
-                  <h3 className="type-3d mt-3 font-display text-3xl text-white">{item.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-mist">{item.summary}</p>
+                <article className="h-full overflow-hidden border border-white/10 bg-ink">
+                  <PortfolioImage id={item.imageId} alt={item.title} />
+                  <div className="p-6">
+                    {item.sample ? (
+                      <p className="text-[0.68rem] tracking-[0.2em] text-white uppercase">
+                        <span className="rounded bg-red px-1.5 py-0.5">Sample</span>
+                      </p>
+                    ) : null}
+                    <h3 className="mt-3 font-display text-3xl text-white">{item.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-mist">{item.summary}</p>
+                  </div>
                 </article>
               </Tilt>
             ))}
@@ -198,7 +201,7 @@ export default async function HomePage() {
       </section>
 
       {testimonials.length > 0 ? (
-        <section className="mx-auto max-w-6xl px-5 py-24">
+        <section className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <Eyebrow>Client words</Eyebrow>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
             {testimonials.map((item) => (
@@ -217,7 +220,7 @@ export default async function HomePage() {
       ) : null}
 
       <section className="border-t border-white/10">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-24 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:py-24 lg:grid-cols-2">
           <div>
             <Eyebrow>FAQ</Eyebrow>
             <h2 className="mt-4 font-display text-5xl text-white">Before you write.</h2>
@@ -227,19 +230,17 @@ export default async function HomePage() {
           </div>
           <div className="grid gap-3">
             {faqs.slice(0, 4).map((item) => (
-              <Tilt key={item.id}>
-                <details className="group border border-white/10 bg-ink px-4 py-4">
-                  <summary className="type-3d cursor-pointer list-none text-lg text-white">{item.question}</summary>
-                  <p className="pt-3 text-sm leading-7 text-mist">{item.answer}</p>
-                </details>
-              </Tilt>
+              <details key={item.id} className="rounded-xl border border-white/10 bg-ink px-5 py-4">
+                <summary className="cursor-pointer text-lg text-white">{item.question}</summary>
+                <p className="pt-3 text-sm leading-7 text-mist">{item.answer}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
       <section className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-20 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-16 sm:flex-row sm:items-center sm:py-20">
           <h2 className="max-w-xl font-display text-5xl leading-none text-white sm:text-6xl">
             Tell us what the business needs next.
           </h2>

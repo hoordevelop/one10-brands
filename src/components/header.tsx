@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Tilt } from "@/components/motion";
 import { Mark } from "@/components/ui";
 
 const links = [
@@ -37,13 +36,11 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink">
-      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5">
-        <Tilt className="shrink-0">
-          <Link href="/" className="inline-flex">
-            <Mark />
-          </Link>
-        </Tilt>
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/90 backdrop-blur-md">
+      <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-5">
+        <Link href="/" className="inline-flex shrink-0">
+          <Mark />
+        </Link>
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
           {links.map((link) => {
             const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
@@ -62,13 +59,13 @@ export function Header() {
         <div className="flex items-center gap-3">
           <Link
             href="/contact"
-            className="inline-flex min-h-11 items-center bg-red px-3 text-[0.68rem] font-semibold tracking-[0.14em] whitespace-nowrap text-white uppercase shadow-[0_0_24px_rgba(215,25,32,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(215,25,32,0.4)] sm:px-5 sm:text-[0.72rem] sm:tracking-[0.16em]"
+            className="hover-lift inline-flex min-h-11 items-center rounded-lg bg-red px-3 text-[0.68rem] font-semibold tracking-[0.12em] whitespace-nowrap text-white uppercase sm:px-5 sm:text-[0.72rem] sm:tracking-[0.14em]"
           >
             Get Started
           </Link>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center border border-white/15 lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-lg border border-white/15 lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpenPath(open ? null : pathname)}
@@ -100,7 +97,7 @@ export function Header() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: reduce ? 0 : index * 0.05 }}
                 >
-                  <Link href={link.href} className="block py-3 font-display text-5xl tracking-wide text-white">
+                  <Link href={link.href} className="block py-3 font-display text-4xl tracking-wide text-white sm:text-5xl">
                     {link.label}
                   </Link>
                 </motion.li>

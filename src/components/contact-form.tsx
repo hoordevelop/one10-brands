@@ -121,7 +121,7 @@ export function ContactForm() {
   }
 
   const inputClass =
-    "mt-2 w-full border border-white/15 bg-ink px-3 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-red";
+    "mt-2 w-full rounded-lg border border-white/15 bg-ink px-3 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-red";
 
   return (
     <form onSubmit={onSubmit} className="relative space-y-5" noValidate>
@@ -176,7 +176,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={busy || email !== null || (!ready && !message)}
-        className="inline-flex min-h-12 items-center bg-red px-6 text-[0.78rem] font-semibold tracking-[0.16em] text-white uppercase disabled:cursor-not-allowed disabled:opacity-60"
+        className="hover-lift inline-flex min-h-12 items-center rounded-lg bg-red px-6 text-[0.78rem] font-semibold tracking-[0.14em] text-white uppercase disabled:cursor-not-allowed disabled:opacity-60"
       >
         {busy ? "Sending" : email ? "Inquiry saved" : ready ? "Send inquiry" : message ? "Try again" : "Preparing form"}
       </button>

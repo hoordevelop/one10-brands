@@ -10,8 +10,8 @@ export async function loadStudioEditor() {
     sql<{ id: string; question: string; answer: string; published: boolean }>(
       "select id, question, answer, published from faqs order by sort_order asc",
     ),
-    sql<{ id: string; title: string; summary: string; services: string; sample: boolean; published: boolean }>(
-      "select id, title, summary, services, sample, published from portfolio_items order by sort_order asc",
+    sql<{ id: string; title: string; summary: string; services: string; sample: boolean; published: boolean; image_id: string | null }>(
+      "select id, title, summary, services, sample, published, image_id from portfolio_items order by sort_order asc",
     ),
     sql<{ id: string; quote: string; attribution: string; role: string; published: boolean }>(
       "select id, quote, attribution, role, published from testimonials order by sort_order asc",
@@ -35,8 +35,16 @@ export async function loadStudioEditor() {
         : defaultFaqs.map((item) => ({ ...item, published: true })),
     projects:
       projects.length > 0
-        ? projects.map((item) => ({ ...item, sample: Boolean(item.sample), published: Boolean(item.published) }))
-        : samplePortfolio.map((item) => ({ ...item, published: true })),
+        ? projects.map((item) => ({
+            id: item.id,
+            title: item.title,
+            summary: item.summary,
+            services: item.services,
+            sample: Boolean(item.sample),
+            published: Boolean(item.published),
+            imageId: item.image_id ?? "",
+          }))
+        : samplePortfolio.map((item) => ({ ...item, published: true, imageId: "" })),
     quotes: quotes.map((item) => ({ ...item, published: Boolean(item.published) })),
     services: services.map((service) => ({
       slug: service.slug,

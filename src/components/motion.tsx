@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export function Reveal({
@@ -48,7 +48,7 @@ export function Intro() {
     const timer = window.setTimeout(() => {
       sessionStorage.setItem("one10-intro", "1");
       setDismissed(true);
-    }, 2400);
+    }, 1400);
     return () => window.clearTimeout(timer);
   }, [seen, dismissed, reduce]);
 
@@ -100,65 +100,6 @@ export function Intro() {
   );
 }
 
-export function Particles() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    if (reduce) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduceQuery.matches) return;
-
-    const dots = Array.from({ length: 28 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.4 + 0.4,
-      s: Math.random() * 0.15 + 0.04,
-    }));
-    let frame = 0;
-    let alive = true;
-
-    function resize() {
-      if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function draw() {
-      if (!alive || !canvas || !context) return;
-      if (document.hidden) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      for (const dot of dots) {
-        dot.y -= dot.s / 600;
-        if (dot.y < 0) dot.y = 1;
-        context.beginPath();
-        context.fillStyle = "rgba(215,25,32,0.55)";
-        context.arc(dot.x * canvas.width, dot.y * canvas.height, dot.r, 0, Math.PI * 2);
-        context.fill();
-      }
-      frame = requestAnimationFrame(draw);
-    }
-    frame = requestAnimationFrame(draw);
-    return () => {
-      alive = false;
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-    };
-  }, [reduce]);
-
-  if (reduce) return null;
-  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0" aria-hidden />;
-}
-
 export function Counters() {
   const reduce = useReducedMotion();
   const [values, setValues] = useState(reduce ? [12, 5] : [0, 0]);
@@ -208,46 +149,13 @@ export function Counters() {
 }
 
 export function Tilt({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const face = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-
-  function move(event: React.MouseEvent<HTMLDivElement>) {
-    if (reduce || !frame.current || !face.current) return;
-    const box = frame.current.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - 0.5;
-    const y = (event.clientY - box.top) / box.height - 0.5;
-    face.current.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg) translateZ(18px)`;
-    frame.current.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-    frame.current.style.setProperty("--my", `${(y + 0.5) * 100}%`);
-  }
-
-  function leave() {
-    if (!face.current) return;
-    face.current.style.transform = "rotateY(0deg) rotateX(0deg) translateZ(0px)";
-  }
-
-  return (
-    <div ref={frame} onMouseMove={move} onMouseLeave={leave} className={`depth-frame h-full ${className}`}>
-      <div ref={face} className="depth-face h-full">
-        {children}
-      </div>
-    </div>
-  );
+  return <div className={`lift h-full ${className}`}>{children}</div>;
 }
 
 export function HeroGlow() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90]);
-
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-      <motion.div
-        style={{ y }}
-        className="sweep absolute -right-24 top-10 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(215,25,32,0.45),transparent_68%)] blur-2xl"
-      />
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      <div className="absolute top-8 right-0 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(215,25,32,0.22),transparent_68%)] blur-3xl" />
     </div>
   );
 }

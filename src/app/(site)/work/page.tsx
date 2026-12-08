@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/json-ld";
 import { Tilt } from "@/components/motion";
 import { ButtonLink, Eyebrow } from "@/components/ui";
+import { PortfolioImage } from "@/components/portfolio-image";
 import { getPortfolio } from "@/lib/content-store";
 import { pageMeta } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
@@ -45,10 +46,13 @@ export default async function WorkPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {published.map((item) => (
               <Tilt key={item.id}>
-              <article className="h-full border border-white/10 bg-ink p-6">
-                <h3 className="type-3d font-display text-4xl text-white">{item.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-mist">{item.summary}</p>
-                {item.services ? <p className="mt-4 text-xs tracking-[0.16em] text-white uppercase">{item.services}</p> : null}
+              <article className="h-full overflow-hidden border border-white/10 bg-ink">
+                <PortfolioImage id={item.imageId} alt={item.title} />
+                <div className="p-6">
+                  <h3 className="font-display text-4xl text-white">{item.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-mist">{item.summary}</p>
+                  {item.services ? <p className="mt-4 text-xs tracking-[0.16em] text-white uppercase">{item.services}</p> : null}
+                </div>
               </article>
               </Tilt>
             ))}
@@ -61,13 +65,16 @@ export default async function WorkPage() {
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {samples.map((item) => (
             <Tilt key={item.id}>
-            <article className="relative min-h-56 h-full border border-white/10 bg-panel/50 p-6">
-              <span className="absolute top-4 right-4 bg-red px-2 py-1 text-[0.65rem] tracking-[0.18em] text-white uppercase">
-                Sample
-              </span>
-              <h3 className="type-3d max-w-sm font-display text-4xl text-white">{item.title}</h3>
-              <p className="mt-4 max-w-md text-sm leading-7 text-mist">{item.summary}</p>
-              <p className="mt-6 text-xs tracking-[0.16em] text-white/70 uppercase">{item.services}</p>
+            <article className="relative h-full min-h-56 overflow-hidden border border-white/10 bg-panel/50">
+              <PortfolioImage id={item.imageId} alt={item.title} />
+              <div className="p-6">
+                <span className="rounded bg-red px-2 py-1 text-[0.65rem] tracking-[0.16em] text-white uppercase">
+                  Sample
+                </span>
+                <h3 className="mt-4 max-w-sm font-display text-4xl text-white">{item.title}</h3>
+                <p className="mt-4 max-w-md text-sm leading-7 text-mist">{item.summary}</p>
+                <p className="mt-6 text-xs tracking-[0.16em] text-white/70 uppercase">{item.services}</p>
+              </div>
             </article>
             </Tilt>
           ))}

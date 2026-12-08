@@ -1,35 +1,32 @@
 import Link from "next/link";
 import { catalog } from "@/content/catalog";
 import type { PublicContact } from "@/lib/content-store";
-import { Tilt } from "@/components/motion";
 import { Mark, Placeholder } from "@/components/ui";
 
 export function Footer({ contact }: { contact: PublicContact }) {
   const year = new Date().getFullYear();
   return (
     <footer className="relative z-10 border-t border-white/10 bg-ink">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-12">
-        <div className="md:col-span-4">
-          <Tilt>
-            <Mark />
-          </Tilt>
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="min-w-0 sm:col-span-2 lg:col-span-4">
+          <Mark />
           <p className="mt-6 max-w-sm text-sm leading-7 text-mist">
             One10 Brands Marketing plans and builds the campaigns, sites, and systems that help a company grow.
           </p>
         </div>
-        <div className="md:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <p className="text-[0.72rem] tracking-[0.22em] text-mist uppercase">Services</p>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {catalog.map((item) => (
               <li key={item.slug}>
                 <Link href={`/services/${item.slug}`} className="text-sm text-white/80 hover:text-white">
-                  <span className="type-3d text-sm">{item.name}</span>
+                  {item.name}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
-        <div className="md:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <p className="text-[0.72rem] tracking-[0.22em] text-mist uppercase">Visit</p>
           <ul className="mt-4 space-y-2 text-sm">
             <li><Link href="/about" className="hover:text-white text-white/80">About</Link></li>
@@ -41,17 +38,17 @@ export function Footer({ contact }: { contact: PublicContact }) {
             <li><Link href="/admin" className="hover:text-white text-white/80">Admin</Link></li>
           </ul>
         </div>
-        <div className="md:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <p className="text-[0.72rem] tracking-[0.22em] text-mist uppercase">Contact</p>
           <ul className="mt-4 space-y-3 text-sm">
             <li>
-              <a className="hover:text-white" href={`https://wa.me/${contact.whatsappE164}`}>
+              <a className="break-all hover:text-white" href={`https://wa.me/${contact.whatsappE164}`}>
                 {contact.whatsappIsPlaceholder ? "WhatsApp" : `WhatsApp +${contact.whatsappE164}`}
                 {contact.whatsappIsPlaceholder ? <Placeholder>Placeholder</Placeholder> : null}
               </a>
             </li>
             <li>
-              <a className="hover:text-white" href={`mailto:${contact.email}`}>
+              <a className="break-all hover:text-white" href={`mailto:${contact.email}`}>
                 {contact.email}
                 {contact.emailIsPlaceholder ? <Placeholder>Placeholder</Placeholder> : null}
               </a>

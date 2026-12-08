@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-Do not set `DATABASE_URL` on this machine. With it unset, inquiries and Studio edits use an in-memory database that resets when the process stops. The published app receives its own Postgres URL from the host.
+Do not set `DATABASE_URL` on this machine. With it unset, inquiries, Studio edits, and image uploads are stored in a local database file at `data/pglite`. That file survives a restart of this server and is not committed.
+
+The published Vercel app has no durable disk. Portfolio, FAQ, and upload changes there disappear when the process stops unless `DATABASE_URL` points at Postgres. This project does not add another storage service. Set Postgres on Vercel when those edits need to last in production.
 
 ## Edit the public site without code
 
@@ -18,7 +20,7 @@ Open `/admin` after `ADMIN_EMAIL` and `ADMIN_PASSWORD` are both set. If either i
 Sign-in asks for that email and the password. It does not send a code.
 
 - Overview, pages, contact, services, portfolio, FAQs, testimonials, and inquiries.
-- Domain: the live response from tackle.fit and from the current public URL. There is no registrar or Vercel API.
+- Domain: tackle.fit is the primary domain. The page shows the live response. It does not call the Vercel API unless a token is already configured, and it cannot remove or replace tackle.fit. Without a token, it lists the Vercel dashboard steps for adding another domain later.
 
 Leave contact fields blank to keep the WhatsApp number and email in `src/content/site.ts`. Testimonials stay off the public site until you publish a real, approved quote. Portfolio cards should stay marked Sample until they are real projects. Do not invent clients or results.
 

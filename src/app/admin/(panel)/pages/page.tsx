@@ -13,7 +13,7 @@ export default async function PagesAdminPage() {
       title="Pages"
       lede="Every public page. Sections this panel can save open on the right. About, privacy, and terms stay in the repository."
     >
-      <div className="overflow-x-auto border border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-white/10">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="border-b border-white/10 text-xs tracking-[0.14em] text-mist uppercase">
             <tr>

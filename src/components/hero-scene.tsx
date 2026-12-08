@@ -2,8 +2,39 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
-import type { Group, Mesh } from "three";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { Group } from "three";
+
+function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", onStoreChange);
+      return () => media.removeEventListener("change", onStoreChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+function usePageVisible() {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      document.addEventListener("visibilitychange", onStoreChange);
+      return () => document.removeEventListener("visibilitychange", onStoreChange);
+    },
+    () => document.visibilityState === "visible",
+    () => true,
+  );
+}
+
+function useClient() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
 
 function Stage({ animate, mobile }: { animate: boolean; mobile: boolean }) {
   const mass = useRef<Group>(null);
@@ -15,27 +46,17 @@ function Stage({ animate, mobile }: { animate: boolean; mobile: boolean }) {
     invalidate();
   }, [invalidate, animate, mobile]);
 
-  useFrame((state, delta) => {
-    const step = Math.min(delta, 0.05);
-    if (animate) spin.current += step;
-    const t = spin.current;
+  useFrame((_, delta) => {
+    if (!animate) return;
+    spin.current += Math.min(delta, 0.05) * 0.06;
     if (mass.current) {
-      mass.current.rotation.y = t * 0.18;
-      mass.current.rotation.x = Math.sin(t * 0.22) * 0.12;
+      mass.current.rotation.y = 0.45 + spin.current * 0.12;
+      mass.current.rotation.x = 0.18;
     }
     if (rings.current) {
-      rings.current.rotation.z = t * 0.1;
-      rings.current.rotation.x = 0.55 + Math.sin(t * 0.16) * 0.06;
+      rings.current.rotation.z = spin.current * 0.08;
+      rings.current.rotation.x = 0.62;
     }
-    const camera = state.camera;
-    const drift = animate ? t : 0.4;
-    const reach = mobile ? 0.16 : 0.38;
-    camera.position.set(
-      Math.sin(drift * 0.11) * reach,
-      0.22 + Math.sin(drift * 0.07) * 0.07,
-      4.35 + Math.sin(drift * 0.05) * (mobile ? 0.04 : 0.12),
-    );
-    camera.lookAt(0.2, 0, 0);
   });
 
   const detail = mobile ? 0 : 1;
@@ -50,7 +71,7 @@ function Stage({ animate, mobile }: { animate: boolean; mobile: boolean }) {
       <pointLight position={[-2.1, 0.6, 1.8]} intensity={8} distance={9} color="#d71920" />
       <pointLight position={[2.2, -0.8, 1.2]} intensity={2.4} distance={7} color="#d71920" />
       <group position={[0.55, 0.05, 0]}>
-        <group ref={mass}>
+        <group ref={mass} rotation={[0.18, 0.45, 0]}>
           <mesh>
             <icosahedronGeometry args={[1.02, detail]} />
             <meshStandardMaterial color="#161616" metalness={0.88} roughness={0.26} />
@@ -60,7 +81,7 @@ function Stage({ animate, mobile }: { animate: boolean; mobile: boolean }) {
             <meshBasicMaterial color="#d71920" wireframe transparent opacity={0.22} />
           </mesh>
         </group>
-        <group ref={rings}>
+        <group ref={rings} rotation={[0.62, 0, 0]}>
           <mesh rotation={[0.7, 0.15, 0]}>
             <torusGeometry args={[1.72, 0.012, 8, mobile ? 40 : 80]} />
             <meshStandardMaterial
@@ -94,41 +115,26 @@ function Stage({ animate, mobile }: { animate: boolean; mobile: boolean }) {
 export function HeroScene() {
   const reduce = useReducedMotion();
   const host = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [mobile, setMobile] = useState(false);
+  const mounted = useClient();
+  const mobile = useMediaQuery("(max-width: 767px)");
+  const pageVisible = usePageVisible();
   const [onScreen, setOnScreen] = useState(true);
-  const [pageVisible, setPageVisible] = useState(true);
-
-  useEffect(() => {
-    setMounted(true);
-    const width = window.matchMedia("(max-width: 767px)");
-    const apply = () => setMobile(width.matches);
-    apply();
-    width.addEventListener("change", apply);
-    const onVis = () => setPageVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      width.removeEventListener("change", apply);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, []);
 
   useEffect(() => {
     const node = host.current;
     if (!node) return;
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry?.isIntersecting ?? false), {
-      threshold: 0.08,
-    });
+    const observer = new IntersectionObserver(([entry]) => {
+      setOnScreen(entry?.isIntersecting ?? false);
+    }, { threshold: 0.08 });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [mounted]);
+  }, []);
 
-  if (!mounted || reduce === null) return null;
-
-  const animate = reduce === false && onScreen && pageVisible;
+  const animate = mounted && reduce === false && onScreen && pageVisible;
 
   return (
     <div ref={host} className="pointer-events-none absolute inset-0 z-0" aria-hidden>
+      {mounted && reduce !== null ? (
       <Canvas
         dpr={mobile ? 1 : [1, 1.35]}
         frameloop={animate ? "always" : "demand"}
@@ -142,6 +148,7 @@ export function HeroScene() {
       >
         <Stage animate={animate} mobile={mobile} />
       </Canvas>
+      ) : null}
     </div>
   );
 }

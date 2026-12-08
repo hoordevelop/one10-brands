@@ -117,25 +117,35 @@ async function savePortfolio(input: Record<string, unknown>) {
       services: text(row.services, 180),
       sample: row.sample !== false,
       published: flag(row.published),
+      imageId: text(row.imageId, 80),
       sort: index,
     };
   });
   if (items.some((item) => !ID_OK.test(item.id) || item.title.length < 3 || item.summary.length < 12)) {
-    return "Each project needs a title and a summary. Mark sample work as sample.";
+    return "Each project needs a title and a description. Mark sample work as sample.";
+  }
+  if (items.some((item) => item.imageId !== "" && !ID_OK.test(item.imageId))) {
+    return "Upload the image again.";
+  }
+  for (const item of items) {
+    if (!item.imageId) continue;
+    const found = await sql<{ id: string }>("select id from media where id = $1", [item.imageId]);
+    if (found.length === 0) return "Upload the image again.";
   }
   for (const item of items) {
     await sql(
-      `insert into portfolio_items (id, title, summary, services, sample, sort_order, published, updated_at)
-       values ($1, $2, $3, $4, $5, $6, $7, now())
+      `insert into portfolio_items (id, title, summary, services, sample, image_id, sort_order, published, updated_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, now())
        on conflict (id) do update set
          title = excluded.title,
          summary = excluded.summary,
          services = excluded.services,
          sample = excluded.sample,
+         image_id = excluded.image_id,
          sort_order = excluded.sort_order,
          published = excluded.published,
          updated_at = now()`,
-      [item.id, item.title, item.summary, item.services, item.sample, item.sort, item.published],
+      [item.id, item.title, item.summary, item.services, item.sample, item.imageId || null, item.sort, item.published],
     );
   }
   const existing = await sql<{ id: string }>("select id from portfolio_items");
@@ -143,6 +153,12 @@ async function savePortfolio(input: Record<string, unknown>) {
   for (const row of existing) {
     if (!keep.has(row.id)) await sql("delete from portfolio_items where id = $1", [row.id]);
   }
+  await sql(
+    `delete from media
+     where not exists (
+       select 1 from portfolio_items where portfolio_items.image_id = media.id
+     )`,
+  );
   return null;
 }
 
