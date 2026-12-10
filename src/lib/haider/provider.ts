@@ -13,12 +13,11 @@ export type ChatProvider = {
 };
 
 export class HaiderProviderError extends Error {
-  readonly code: "provider" | "busy";
+  readonly code = "provider";
 
-  constructor(message: string, code: "provider" | "busy" = "provider") {
+  constructor(message: string) {
     super(message);
     this.name = "HaiderProviderError";
-    this.code = code;
   }
 }
 
@@ -128,75 +127,138 @@ function fitMessages(messages: ChatTurn[], max: number) {
   return clone;
 }
 
+const OVH_CHAT_URL = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions";
+const OVH_MODELS = ["gpt-oss-20b", "Meta-Llama-3_3-70B-Instruct"];
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Wait only for a short slot. A long free-tier window is handled by the next endpoint. */
+function shortRetryMs(response: Response) {
+  const header = response.headers.get("retry-after");
+  const seconds = header ? Number(header) : 1.5;
+  if (!Number.isFinite(seconds) || seconds <= 0) return 1500;
+  if (seconds > 3) return 0;
+  return Math.round(seconds * 1000);
+}
+
+async function completeAt(input: {
+  url: string;
+  model: string;
+  messages: ChatTurn[];
+  timeoutMs: number;
+  headers?: Record<string, string>;
+  maxTokens?: number;
+}) {
+  let response: Response;
+  try {
+    response = await fetch(input.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...input.headers },
+      body: JSON.stringify({
+        model: input.model,
+        messages: input.messages,
+        max_tokens: input.maxTokens ?? 700,
+      }),
+      signal: AbortSignal.timeout(input.timeoutMs),
+    });
+  } catch {
+    return { text: "", retryMs: 0, failed: true };
+  }
+  if (response.status === 402 || response.status === 429 || response.status >= 500) {
+    return { text: "", retryMs: shortRetryMs(response), failed: true };
+  }
+  let data: unknown = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+  if (!response.ok) return { text: "", retryMs: 0, failed: true };
+  const record = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+  const choice = Array.isArray(record.choices) ? (record.choices[0] as Record<string, unknown> | undefined) : undefined;
+  const messageBody = choice?.message && typeof choice.message === "object" ? (choice.message as Record<string, unknown>) : null;
+  return { text: readText(messageBody?.content), retryMs: 0, failed: false };
+}
+
 /**
- * Free, anonymous chat. Pollinations Classic serves openai-fast with no key.
- * A 402 means the shared free slot is busy, not that HAIDER is unconfigured.
+ * Free chat with no API key. Pollinations is tried twice, quietly.
+ * If that slot is full, OVH's anonymous models are tried. None of these failures are shown to the visitor.
  */
 export class PollinationsProvider implements ChatProvider {
   readonly id = "pollinations";
 
   async complete(input: { model: string; messages: ChatTurn[] }) {
-    const messages = fitMessages(input.messages, FREE_PROMPT_CHARS);
-    let response: Response;
-    try {
-      response = await fetch(FREE_CHAT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: FREE_MODEL,
-          messages,
-          max_tokens: 700,
-        }),
-        signal: AbortSignal.timeout(28_000),
+    const fitted = fitMessages(input.messages, FREE_PROMPT_CHARS);
+    const first = await completeAt({
+      url: FREE_CHAT_URL,
+      model: FREE_MODEL,
+      messages: fitted,
+      timeoutMs: 22_000,
+    });
+    if (first.text) return first.text;
+    if (first.retryMs > 0) {
+      await sleep(first.retryMs);
+      const second = await completeAt({
+        url: FREE_CHAT_URL,
+        model: FREE_MODEL,
+        messages: fitted,
+        timeoutMs: 22_000,
       });
-    } catch {
-      throw new HaiderProviderError("The model could not be reached.");
+      if (second.text) return second.text;
     }
-    if (response.status === 402 || response.status === 429) {
-      throw new HaiderProviderError("HAIDER is busy. Wait a moment and try again.", "busy");
+    for (const model of OVH_MODELS) {
+      const next = await completeAt({
+        url: OVH_CHAT_URL,
+        model,
+        messages: input.messages,
+        timeoutMs: 12_000,
+        maxTokens: 500,
+      });
+      if (next.text) return next.text;
     }
-    let data: unknown = null;
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-    if (!response.ok) {
-      throw new HaiderProviderError("The model could not reply.");
-    }
-    const record = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
-    const choice = Array.isArray(record.choices) ? (record.choices[0] as Record<string, unknown> | undefined) : undefined;
-    const messageBody = choice?.message && typeof choice.message === "object" ? (choice.message as Record<string, unknown>) : null;
-    const text = readText(messageBody?.content);
-    if (!text) throw new HaiderProviderError("The model returned an empty reply.");
-    return text;
+    throw new HaiderProviderError("The model could not reply.");
   }
 }
 
-/** OpenAI is used only when OPENAI_API_KEY is set. Otherwise HAIDER calls Pollinations. */
+/**
+ * OpenAI is used only when OPENAI_API_KEY is set.
+ * If that call fails, HAIDER still tries the free endpoints before giving up.
+ */
+class FallbackProvider implements ChatProvider {
+  readonly id: string;
+
+  constructor(private readonly primary: ChatProvider | null, private readonly free: ChatProvider) {
+    this.id = primary?.id ?? free.id;
+  }
+
+  async complete(input: { model: string; messages: ChatTurn[] }) {
+    if (this.primary) {
+      try {
+        const text = await this.primary.complete(input);
+        if (text.trim()) return text;
+      } catch {
+        // The free endpoints still get a turn.
+      }
+    }
+    return this.free.complete(input);
+  }
+}
+
 export function createChatProvider(): ChatProvider {
-  if (openaiConfigured()) return new OpenAIProvider(process.env.OPENAI_API_KEY?.trim() ?? "");
-  return new PollinationsProvider();
+  const free = new PollinationsProvider();
+  if (!openaiConfigured()) return free;
+  return new FallbackProvider(new OpenAIProvider(process.env.OPENAI_API_KEY?.trim() ?? ""), free);
 }
 
 export function languageRule(choice: HaiderLanguage | "auto", allowed: HaiderLanguage[]) {
-  const names: Record<HaiderLanguage, string> = {
-    en: "English",
-    "roman-urdu": "Roman Urdu (Latin letters, not Urdu script)",
-    ur: "Urdu in Urdu script",
-    ar: "Arabic",
-  };
-  const allowedNames = allowed.map((language) => names[language]).join(", ");
-  const selected =
-    choice === "auto"
-      ? "The visitor left the language on auto. Reply in the language of their latest message."
-      : `The visitor selected ${names[choice]}. Use it unless their latest message is clearly in another allowed language.`;
+  void choice;
+  void allowed;
   return [
-    `Allowed reply languages: ${allowedNames}.`,
-    selected,
-    "English, Roman Urdu, Urdu, and Arabic may be mixed when the visitor mixes them.",
-    "If the visitor writes Roman Urdu, reply in Roman Urdu. Do not convert Roman Urdu into Urdu script unless they ask for Urdu script.",
+    "Reply in the language of the visitor's latest message. There is no language menu.",
+    "If they write Roman Urdu (Urdu in Latin letters), reply in Roman Urdu. Do not convert it into Urdu script unless they ask for Urdu script.",
     "If they write Urdu script, reply in Urdu script. If they write Arabic, reply in Arabic.",
-    "If they write a language that is not allowed, reply in the first allowed language and say which languages HAIDER can use.",
+    "If they mix languages, you may mix them the same way.",
   ].join(" ");
 }

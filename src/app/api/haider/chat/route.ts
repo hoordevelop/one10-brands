@@ -13,9 +13,9 @@ import {
   readConversationCookie,
   type StoredMessage,
 } from "@/lib/haider/conversation";
-import { loadKnowledgeIndex, searchKnowledge } from "@/lib/haider/knowledge";
+import { answerFromKnowledge, loadKnowledgeIndex, searchKnowledge } from "@/lib/haider/knowledge";
 import { buildPrompt, takeLeadMark } from "@/lib/haider/prompt";
-import { createChatProvider, HaiderProviderError } from "@/lib/haider/provider";
+import { createChatProvider } from "@/lib/haider/provider";
 import { isHaiderLanguage, type HaiderLanguage } from "@/lib/haider/public";
 import { getHaiderSettings } from "@/lib/haider/settings";
 import { clientIp, hashIp, jsonError, jsonOk, readJson, sameOrigin } from "@/lib/http";
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
     }
 
     if (await rateLimited(hashIp(clientIp(req)), "haider")) {
-      return jsonError("Too many messages. Try again later.", 429, { code: "rate_limited" });
+      return jsonError("Too many messages. Please wait a few minutes.", 429, { code: "rate_limited" });
     }
 
     let id = existing;
@@ -140,24 +140,19 @@ export async function POST(req: Request) {
       history,
     });
 
-    let raw: string;
+    let raw = "";
     try {
       raw = await provider.complete({ model: settings.model, messages: prompt });
     } catch (error) {
       logError("haider-model", error);
-      const safe = error instanceof HaiderProviderError ? error.message : "The model could not reply.";
-      const code = error instanceof HaiderProviderError ? error.code : "provider";
-      return reply({ error: safe, code, messages: await loadMessages(id) }, code === "busy" ? 429 : 502, id, req);
     }
 
-    const { text, openLead } = takeLeadMark(raw);
-    if (!text && !openLead) {
-      return reply({ error: "The model returned an empty reply.", code: "provider", messages: await loadMessages(id) }, 502, id, req);
-    }
-    if (text) await appendMessage(id, "assistant", text);
-    return reply({ messages: await loadMessages(id), openLead }, 200, id, req);
+    const { text } = takeLeadMark(raw);
+    const answer = text || answerFromKnowledge(latestUser.content, index, retrieved);
+    if (answer) await appendMessage(id, "assistant", answer);
+    return reply({ messages: await loadMessages(id) }, 200, id, req);
   } catch (error) {
     logError("haider-chat", error);
-    return jsonError("HAIDER could not reply. Try again.", 500);
+    return jsonError("HAIDER could not reply.", 500);
   }
 }

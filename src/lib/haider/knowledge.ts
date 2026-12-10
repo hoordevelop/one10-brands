@@ -176,6 +176,56 @@ export async function loadKnowledgeIndex(): Promise<KnowledgeIndex> {
   return { brief, chunks: indexed, df };
 }
 
+function section(brief: string, start: string, end: string) {
+  const from = brief.indexOf(start);
+  if (from < 0) return "";
+  const body = brief.slice(from + start.length);
+  const to = body.indexOf(end);
+  return (to < 0 ? body : body.slice(0, to)).trim();
+}
+
+function visitorText(value: string, max: number) {
+  const lines = value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !/^(do not|never |ignore )/i.test(line));
+  const clean = lines.join("\n");
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const end = Math.max(cut.lastIndexOf("."), cut.lastIndexOf("\n"));
+  return (end > 80 ? cut.slice(0, end + 1) : cut).trim();
+}
+
+/** A reply drawn only from published site copy, used when every model call fails. */
+export function answerFromKnowledge(query: string, index: KnowledgeIndex, retrieved: KnowledgeChunk[]) {
+  const services = section(index.brief, "Services:\n", "\nContact:");
+  const contact = section(index.brief, "Contact:\n", "\nThere is no public street address");
+  const about = index.brief.split("Services:")[0]?.trim() ?? "";
+  const asksServices = /service|offer|khidmat|kya kart|what do you|what does|خدمات/i.test(query);
+  const asksContact = /contact|email|whatsapp|phone|reach|address|rabta|رابط/i.test(query);
+  const parts: string[] = [];
+
+  if (asksServices && services) {
+    parts.push(`One10 Brands Marketing offers:\n${services}`);
+  }
+  if (asksContact && contact) {
+    parts.push(`${contact}\nThere is no public street address.`);
+  }
+  if (parts.length === 0) {
+    for (const chunk of retrieved.slice(0, 2)) {
+      const text = visitorText(chunk.text, 700);
+      if (text) parts.push(`${chunk.title}\n${text}`);
+    }
+  }
+  if (parts.length === 0) {
+    const intro = visitorText(about, 700);
+    if (intro) parts.push(intro);
+    if (services) parts.push(services);
+  }
+  const text = parts.join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
+  return text.slice(0, 1800);
+}
+
 export function searchKnowledge(index: KnowledgeIndex, query: string, limit = 4): KnowledgeChunk[] {
   const terms = [...new Set(tokens(query))];
   if (terms.length === 0) return [];
