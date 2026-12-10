@@ -97,7 +97,7 @@ export function HaiderChat({ config }: { config: HaiderClientConfig }) {
   const [language, setLanguage] = useState<HaiderChoice>("auto");
   const [typing, setTyping] = useState(false);
   const [noticeCode, setNoticeCode] = useState<"" | "not_configured">("");
-  const [errorCode, setErrorCode] = useState<"" | "failed" | "tooMany">("");
+  const [errorCode, setErrorCode] = useState<"" | "failed" | "tooMany" | "busy">("");
   const [canRetry, setCanRetry] = useState(false);
   const [copiedId, setCopiedId] = useState("");
   const [lead, setLead] = useState<null | "ask" | "form" | "done">(null);
@@ -215,6 +215,11 @@ export function HaiderChat({ config }: { config: HaiderClientConfig }) {
       }
       if (data.code === "rate_limited") {
         setErrorCode("tooMany");
+        return;
+      }
+      if (data.code === "busy") {
+        setErrorCode("busy");
+        setCanRetry(true);
         return;
       }
       if (!response.ok || !data.ok) {
@@ -446,6 +451,7 @@ export function HaiderChat({ config }: { config: HaiderClientConfig }) {
 
         {noticeCode === "not_configured" ? <p className="rounded-xl border border-white/10 bg-ink px-3 py-2 text-sm leading-6 text-mist" dir="auto">{copy.notConfiguredNotice}</p> : null}
         {errorCode === "tooMany" ? <p className="text-sm text-mist" dir="auto">{copy.tooMany}</p> : null}
+        {errorCode === "busy" ? <p className="text-sm text-mist" dir="auto">{copy.busy}</p> : null}
         {errorCode === "failed" ? <p className="text-sm text-mist" dir="auto">{copy.failed}</p> : null}
         {canRetry ? (
           <button type="button" className="text-sm text-white underline decoration-white/30 underline-offset-4" onClick={() => void post("retry")}>

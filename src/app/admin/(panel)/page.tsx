@@ -59,7 +59,9 @@ export default async function AdminHomePage() {
         <section className="rounded-xl border border-white/10 bg-panel p-5">
           <h2 className="text-xs tracking-[0.16em] text-mist uppercase">HAIDER</h2>
           <p className="mt-3 font-display text-3xl text-white">{haider.enabled ? "On" : "Off"}</p>
-          <p className="mt-2 text-sm text-mist">{openaiConfigured() ? "OPENAI_API_KEY is set" : "OPENAI_API_KEY is not set"}</p>
+          <p className="mt-2 text-sm text-mist">
+            {openaiConfigured() ? "OPENAI_API_KEY is set, so replies use OpenAI." : "Replies use the free model. No API key is required."}
+          </p>
           <Link href="/admin/haider" className="mt-4 inline-block text-sm text-white underline decoration-white/30 underline-offset-4">
             Edit HAIDER
           </Link>

@@ -25,7 +25,7 @@ Sign-in asks for that email and the password. It does not send a code.
 
 The assistant is the chat button on the public site. It answers from the site’s services, FAQs, contact details, policies, and portfolio. It does not invent a price, a client, or a timeline.
 
-Set `OPENAI_API_KEY` on the server or the chat says it is not configured. The admin page at `/admin/haider` can turn it off, edit the welcome and suggested questions, choose languages, and set the model name. The default model is `gpt-5-nano`. The API key field on that page is always empty and does not store a secret.
+Replies use Pollinations (`openai-fast`) with no API key. Set `OPENAI_API_KEY` only if you want OpenAI instead. The admin page at `/admin/haider` can turn HAIDER off, edit the welcome and suggested questions, choose languages, and set the OpenAI model name. The API key field on that page is always empty and is never saved.
 
 `HAIDER_SPEECH_API_KEY` is optional. Microphone and read-aloud use the browser when it supports them. Server voice stays unavailable until that key is set and a provider is connected.
 

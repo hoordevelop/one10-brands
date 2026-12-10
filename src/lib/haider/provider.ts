@@ -13,11 +13,19 @@ export type ChatProvider = {
 };
 
 export class HaiderProviderError extends Error {
-  constructor(message: string) {
+  readonly code: "provider" | "busy";
+
+  constructor(message: string, code: "provider" | "busy" = "provider") {
     super(message);
     this.name = "HaiderProviderError";
+    this.code = code;
   }
 }
+
+/** Anonymous Pollinations model. No API key. */
+export const FREE_MODEL = "openai-fast";
+const FREE_CHAT_URL = "https://text.pollinations.ai/openai/chat/completions";
+const FREE_PROMPT_CHARS = 15_000;
 
 function redact(value: string) {
   return value.replace(/sk-[A-Za-z0-9_-]{8,}/g, "[redacted]").replace(/Bearer\s+\S+/gi, "Bearer [redacted]").slice(0, 280);
@@ -108,10 +116,67 @@ export class OpenAIProvider implements ChatProvider {
   }
 }
 
-/** Swap the vendor by returning another ChatProvider. The API key stays in the environment. */
-export function createChatProvider(): ChatProvider | null {
-  if (!openaiConfigured()) return null;
-  return new OpenAIProvider(process.env.OPENAI_API_KEY?.trim() ?? "");
+function fitMessages(messages: ChatTurn[], max: number) {
+  const clone = messages.map((message) => ({ ...message }));
+  const size = () => clone.reduce((total, message) => total + message.content.length, 0);
+  if (size() <= max) return clone;
+  const system = clone.find((message) => message.role === "system");
+  if (!system) return clone;
+  const others = size() - system.content.length;
+  const room = Math.max(800, max - others);
+  if (system.content.length > room) system.content = system.content.slice(0, room);
+  return clone;
+}
+
+/**
+ * Free, anonymous chat. Pollinations Classic serves openai-fast with no key.
+ * A 402 means the shared free slot is busy, not that HAIDER is unconfigured.
+ */
+export class PollinationsProvider implements ChatProvider {
+  readonly id = "pollinations";
+
+  async complete(input: { model: string; messages: ChatTurn[] }) {
+    const messages = fitMessages(input.messages, FREE_PROMPT_CHARS);
+    let response: Response;
+    try {
+      response = await fetch(FREE_CHAT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: FREE_MODEL,
+          messages,
+          max_tokens: 700,
+        }),
+        signal: AbortSignal.timeout(28_000),
+      });
+    } catch {
+      throw new HaiderProviderError("The model could not be reached.");
+    }
+    if (response.status === 402 || response.status === 429) {
+      throw new HaiderProviderError("HAIDER is busy. Wait a moment and try again.", "busy");
+    }
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (!response.ok) {
+      throw new HaiderProviderError("The model could not reply.");
+    }
+    const record = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+    const choice = Array.isArray(record.choices) ? (record.choices[0] as Record<string, unknown> | undefined) : undefined;
+    const messageBody = choice?.message && typeof choice.message === "object" ? (choice.message as Record<string, unknown>) : null;
+    const text = readText(messageBody?.content);
+    if (!text) throw new HaiderProviderError("The model returned an empty reply.");
+    return text;
+  }
+}
+
+/** OpenAI is used only when OPENAI_API_KEY is set. Otherwise HAIDER calls Pollinations. */
+export function createChatProvider(): ChatProvider {
+  if (openaiConfigured()) return new OpenAIProvider(process.env.OPENAI_API_KEY?.trim() ?? "");
+  return new PollinationsProvider();
 }
 
 export function languageRule(choice: HaiderLanguage | "auto", allowed: HaiderLanguage[]) {

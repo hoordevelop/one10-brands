@@ -129,19 +129,6 @@ export async function POST(req: Request) {
     }
 
     const provider = createChatProvider();
-    if (!provider) {
-      return reply(
-        {
-          error: "HAIDER is not configured. Set OPENAI_API_KEY on the server.",
-          code: "not_configured",
-          messages: await loadMessages(id),
-        },
-        503,
-        id,
-        req,
-      );
-    }
-
     const index = await loadKnowledgeIndex();
     const retrieved = searchKnowledge(index, latestUser.content);
     const prompt = buildPrompt({
@@ -159,7 +146,8 @@ export async function POST(req: Request) {
     } catch (error) {
       logError("haider-model", error);
       const safe = error instanceof HaiderProviderError ? error.message : "The model could not reply.";
-      return reply({ error: safe, code: "provider", messages: await loadMessages(id) }, 502, id, req);
+      const code = error instanceof HaiderProviderError ? error.code : "provider";
+      return reply({ error: safe, code, messages: await loadMessages(id) }, code === "busy" ? 429 : 502, id, req);
     }
 
     const { text, openLead } = takeLeadMark(raw);

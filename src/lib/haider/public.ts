@@ -77,6 +77,7 @@ export type UiCopy = {
   notConfiguredNotice: string;
   failed: string;
   tooMany: string;
+  busy: string;
   leadInvalid: string;
 };
 
@@ -124,6 +125,7 @@ export const UI_COPY: Record<HaiderLanguage, UiCopy> = {
     notConfiguredNotice: "HAIDER is not configured. OPENAI_API_KEY is not set on the server, so this is not a model reply.",
     failed: "HAIDER could not reply. Try again.",
     tooMany: "Too many messages. Try again later.",
+    busy: "HAIDER is busy. Wait a moment and try again.",
     leadInvalid: "Check the fields and try again.",
   },
   "roman-urdu": {
@@ -169,6 +171,7 @@ export const UI_COPY: Record<HaiderLanguage, UiCopy> = {
     notConfiguredNotice: "HAIDER configure nahi hai. Server par OPENAI_API_KEY set nahi hai, is liye yeh model ka jawab nahi hai.",
     failed: "HAIDER jawab nahi de saka. Phir koshish karein.",
     tooMany: "Bohot zyada messages. Thori der baad koshish karein.",
+    busy: "HAIDER abhi masroof hai. Thori der baad phir koshish karein.",
     leadInvalid: "Fields check karke phir bhejein.",
   },
   ur: {
@@ -214,6 +217,7 @@ export const UI_COPY: Record<HaiderLanguage, UiCopy> = {
     notConfiguredNotice: "HAIDER ترتیب نہیں ہے۔ سرور پر OPENAI_API_KEY موجود نہیں، اس لیے یہ ماڈل کا جواب نہیں ہے۔",
     failed: "HAIDER جواب نہیں دے سکا۔ دوبارہ کوشش کریں۔",
     tooMany: "پیغامات بہت زیادہ ہیں۔ تھوڑی دیر بعد کوشش کریں۔",
+    busy: "HAIDER ابھی مصروف ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     leadInvalid: "خانے چیک کر کے دوبارہ بھیجیں۔",
   },
   ar: {
@@ -259,6 +263,7 @@ export const UI_COPY: Record<HaiderLanguage, UiCopy> = {
     notConfiguredNotice: "HAIDER غير مهيأ. OPENAI_API_KEY غير موجود على الخادم، لذا هذا ليس رد النموذج.",
     failed: "تعذر على HAIDER الرد. حاول مرة أخرى.",
     tooMany: "الرسائل كثيرة. حاول لاحقًا.",
+    busy: "HAIDER مشغول الآن. انتظر لحظة ثم أعد المحاولة.",
     leadInvalid: "راجع الحقول ثم أعد الإرسال.",
   },
 };

@@ -120,7 +120,7 @@ export function HaiderAdminForm({
         Model name
         <input className={field} value={model} maxLength={64} onChange={(event) => setModel(event.target.value)} autoComplete="off" />
         <span className="mt-2 block text-xs tracking-normal normal-case text-mist">
-          Default is gpt-5-nano, the cheapest suitable OpenAI chat model. Change the name to swap the model.
+          HAIDER answers with the free Pollinations model and does not need a key. This name is used only when OPENAI_API_KEY is set.
         </span>
       </label>
 
@@ -135,7 +135,7 @@ export function HaiderAdminForm({
           onChange={(event) => setApiKey(event.target.value)}
         />
         <span className="mt-2 block text-xs tracking-normal normal-case text-mist">
-          OPENAI_API_KEY is {configured ? "set" : "not set"} on the server. This field starts empty and is never saved.
+          OPENAI_API_KEY is {configured ? "set, so HAIDER uses OpenAI" : "not set. HAIDER uses the free model"}. This field starts empty and is never saved.
         </span>
       </label>
 

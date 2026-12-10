@@ -101,7 +101,7 @@ export function toClientConfig(settings: HaiderSettings): HaiderClientConfig {
     welcomeBody: settings.welcomeBody,
     suggestions: settings.suggestions,
     languages: settings.languages,
-    configured: openaiConfigured(),
+    configured: true,
     speechServer: speechServerConfigured(),
   };
 }
@@ -117,7 +117,7 @@ export async function getHaiderClientConfig(): Promise<HaiderClientConfig> {
       welcomeBody: DEFAULT_WELCOME_BODY,
       suggestions: [...DEFAULT_SUGGESTIONS],
       languages: [...HAIDER_LANGUAGES],
-      configured: openaiConfigured(),
+      configured: true,
       speechServer: speechServerConfigured(),
     };
   }
