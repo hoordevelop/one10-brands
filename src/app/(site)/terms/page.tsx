@@ -27,7 +27,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl text-white">No contract from a visit</h2>
           <p className="mt-2">
-            An inquiry is a request for a conversation. Work starts only when both sides agree scope, price, and timing in writing. Nothing on this site is a quote, a guarantee of rankings, revenue, or leads, or a promise of a timeline.
+            An inquiry is a request for a conversation. Work starts only when both sides agree scope, price, and timing in writing. Nothing on this site is a quote, a guarantee of rankings, revenue, or leads, or a promise of a timeline. Replies from HAIDER are not quotes, guarantees, or contracts.
           </p>
         </section>
         <section>

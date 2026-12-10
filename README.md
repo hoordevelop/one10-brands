@@ -19,7 +19,18 @@ Open `/admin` after `ADMIN_EMAIL` and `ADMIN_PASSWORD` are both set. If either i
 
 Sign-in asks for that email and the password. It does not send a code.
 
-- Overview, pages, contact, services, portfolio, FAQs, testimonials, and inquiries.
+- Overview, pages, contact, services, portfolio, FAQs, testimonials, inquiries, and HAIDER.
+
+## HAIDER
+
+The assistant is the chat button on the public site. It answers from the site’s services, FAQs, contact details, policies, and portfolio. It does not invent a price, a client, or a timeline.
+
+Set `OPENAI_API_KEY` on the server or the chat says it is not configured. The admin page at `/admin/haider` can turn it off, edit the welcome and suggested questions, choose languages, and set the model name. The default model is `gpt-5-nano`. The API key field on that page is always empty and does not store a secret.
+
+`HAIDER_SPEECH_API_KEY` is optional. Microphone and read-aloud use the browser when it supports them. Server voice stays unavailable until that key is set and a provider is connected.
+
+Leads collected in the chat are saved with the other inquiries. The business column says Via HAIDER.
+
 - Domain: tackle.fit is the primary domain. The page shows the live response. It does not call the Vercel API unless a token is already configured, and it cannot remove or replace tackle.fit. Without a token, it lists the Vercel dashboard steps for adding another domain later.
 
 Leave contact fields blank to keep the WhatsApp number and email in `src/content/site.ts`. Testimonials stay off the public site until you publish a real, approved quote. Portfolio cards should stay marked Sample until they are real projects. Do not invent clients or results.

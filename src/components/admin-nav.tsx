@@ -27,6 +27,10 @@ const groups = [
     label: "Inbox",
     links: [{ href: "/admin/inquiries", label: "Inquiries" }],
   },
+  {
+    label: "Assistant",
+    links: [{ href: "/admin/haider", label: "HAIDER" }],
+  },
 ];
 
 export function AdminNav() {

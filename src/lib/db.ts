@@ -39,12 +39,12 @@ export function storageMode(): StorageMode {
 export function storageDetail() {
   const mode = storageMode();
   if (mode === "postgres") {
-    return "Portfolio, FAQs, inquiries, and image uploads are stored in Postgres.";
+    return "Portfolio, FAQs, inquiries, HAIDER chats, and image uploads are stored in Postgres.";
   }
   if (mode === "file") {
-    return "DATABASE_URL is not set. Portfolio, FAQs, inquiries, and uploads are stored in a local database file and survive a restart of this server. The published Vercel app does not keep that file. Add Postgres and set DATABASE_URL there.";
+    return "DATABASE_URL is not set. Portfolio, FAQs, inquiries, HAIDER chats, and uploads are stored in a local database file and survive a restart of this server. The published Vercel app does not keep that file. Add Postgres and set DATABASE_URL there.";
   }
-  return "DATABASE_URL is not set, and this host cannot keep the fallback database. Portfolio, FAQs, and uploads disappear when the process stops. Add Postgres and set DATABASE_URL.";
+  return "DATABASE_URL is not set, and this host cannot keep the fallback database. Portfolio, FAQs, HAIDER chats, and uploads disappear when the process stops. Add Postgres and set DATABASE_URL.";
 }
 
 type DbGlobals = { one10Pool?: pg.Pool; one10Local?: Promise<PGlite> };

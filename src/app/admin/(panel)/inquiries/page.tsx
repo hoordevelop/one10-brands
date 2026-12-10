@@ -32,8 +32,8 @@ export default async function InquiriesPage() {
       title="Inquiries"
       lede={
         inquiries.length === 0
-          ? "No inquiries yet. New form submissions stay here even when email is not connected."
-          : `${inquiries.length} saved. The newest 200 are shown.`
+          ? "No inquiries yet. Contact form submissions and HAIDER leads stay here even when email is not connected."
+          : `${inquiries.length} saved. The newest 200 are shown. HAIDER leads are marked Via HAIDER.`
       }
     >
       {inquiries.length === 0 ? (

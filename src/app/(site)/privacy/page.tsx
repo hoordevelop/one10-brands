@@ -31,6 +31,15 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
+          <h2 className="text-xl text-white">HAIDER</h2>
+          <p className="mt-2">
+            If you open the HAIDER assistant, the messages in that chat are stored so the conversation can continue. History is limited, and a new chat starts a separate conversation. HAIDER answers from the pages on this site. The model key stays on the server and is not sent to the browser.
+          </p>
+          <p className="mt-2">
+            If you agree to be contacted, HAIDER asks for your name, email, WhatsApp number, the service you need, and a message. That is saved in the same inquiry list as the contact form. Voice input and read-aloud use your browser’s speech features. Server voice is used only when its key is configured; until then the assistant says server voice is unavailable.
+          </p>
+        </section>
+        <section>
           <h2 className="text-xl text-white">Email</h2>
           <p className="mt-2">
             When Resend is connected, the same inquiry is emailed to the studio inbox you configure. If it is not connected, the inquiry stays in the site database and the form says so. We do not sell the contents of the form.

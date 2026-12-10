@@ -3,17 +3,19 @@ import { AdminFrame } from "@/components/admin-shell";
 import { catalog } from "@/content/catalog";
 import { sql, storageDetail, storageMode } from "@/lib/db";
 import { getPublicContact } from "@/lib/content-store";
+import { getHaiderSettings, openaiConfigured } from "@/lib/haider/settings";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata = { title: "Admin" };
 
 export default async function AdminHomePage() {
-  const [inquiries, faqs, projects, contact, siteUrl] = await Promise.all([
+  const [inquiries, faqs, projects, contact, siteUrl, haider] = await Promise.all([
     sql<{ count: number }>("select count(*)::int as count from inquiries"),
     sql<{ count: number }>("select count(*)::int as count from faqs where published = true"),
     sql<{ count: number }>("select count(*)::int as count from portfolio_items where published = true"),
     getPublicContact(),
     getSiteUrl(),
+    getHaiderSettings(),
   ]);
   const mode = storageMode();
   const storageLabel = mode === "postgres" ? "Postgres" : mode === "file" ? "Local file" : "Temporary";
@@ -37,7 +39,7 @@ export default async function AdminHomePage() {
           </Link>
         ))}
       </div>
-      <div className="mt-6 grid gap-3 lg:grid-cols-3">
+      <div className="mt-6 grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
         <section className="rounded-xl border border-white/10 bg-panel p-5">
           <h2 className="text-xs tracking-[0.16em] text-mist uppercase">Public contact</h2>
           <p className="mt-3 text-sm">WhatsApp +{contact.whatsappE164}</p>
@@ -52,6 +54,14 @@ export default async function AdminHomePage() {
           <p className="mt-2 text-sm break-all text-mist">{siteUrl}</p>
           <Link href="/admin/domain" className="mt-4 inline-block text-sm text-white underline decoration-white/30 underline-offset-4">
             Live domain status
+          </Link>
+        </section>
+        <section className="rounded-xl border border-white/10 bg-panel p-5">
+          <h2 className="text-xs tracking-[0.16em] text-mist uppercase">HAIDER</h2>
+          <p className="mt-3 font-display text-3xl text-white">{haider.enabled ? "On" : "Off"}</p>
+          <p className="mt-2 text-sm text-mist">{openaiConfigured() ? "OPENAI_API_KEY is set" : "OPENAI_API_KEY is not set"}</p>
+          <Link href="/admin/haider" className="mt-4 inline-block text-sm text-white underline decoration-white/30 underline-offset-4">
+            Edit HAIDER
           </Link>
         </section>
         <section className="rounded-xl border border-white/10 bg-panel p-5">

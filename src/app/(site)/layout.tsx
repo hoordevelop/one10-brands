@@ -1,10 +1,14 @@
+import dynamic from "next/dynamic";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Intro } from "@/components/motion";
 import { getPublicContact } from "@/lib/content-store";
+import { getHaiderClientConfig } from "@/lib/haider/settings";
+
+const HaiderChat = dynamic(() => import("@/components/haider-chat").then((mod) => mod.HaiderChat));
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const contact = await getPublicContact();
+  const [contact, haider] = await Promise.all([getPublicContact(), getHaiderClientConfig()]);
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[90] focus:bg-red focus:px-3 focus:py-2">
@@ -19,6 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </main>
         <Footer contact={contact} />
       </div>
+      {haider.enabled ? <HaiderChat config={haider} /> : null}
     </>
   );
 }
