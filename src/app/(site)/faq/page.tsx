@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/json-ld";
 import { ButtonLink, Eyebrow } from "@/components/ui";
-import { getFaqs } from "@/lib/content-store";
+import { getSiteContent } from "@/lib/website-api";
 import { pageMeta } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -14,7 +14,8 @@ export async function generateMetadata() {
 }
 
 export default async function FaqPage() {
-  const [faqs, siteUrl] = await Promise.all([getFaqs(), getSiteUrl()]);
+  const [site, siteUrl] = await Promise.all([getSiteContent(), getSiteUrl()]);
+  const faqs = site.faqs;
   return (
     <div className="mx-auto max-w-3xl px-5 py-20">
       <JsonLd

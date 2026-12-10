@@ -1,10 +1,20 @@
 import Script from "next/script";
 import { safeId } from "@/lib/seo";
 
-export function Analytics({ nonce }: { nonce?: string }) {
-  const gtm = safeId(process.env.GTM_CONTAINER_ID, /^GTM-[A-Z0-9]+$/);
-  const ga = gtm ? "" : safeId(process.env.GA_MEASUREMENT_ID, /^G-[A-Z0-9]+$/);
-  const pixel = safeId(process.env.META_PIXEL_ID, /^\d{5,20}$/);
+export function Analytics({
+  nonce,
+  gaId,
+  gtmId,
+  pixelId,
+}: {
+  nonce?: string;
+  gaId?: string;
+  gtmId?: string;
+  pixelId?: string;
+}) {
+  const gtm = safeId(gtmId || process.env.GTM_CONTAINER_ID, /^GTM-[A-Z0-9]+$/);
+  const ga = gtm ? "" : safeId(gaId || process.env.GA_MEASUREMENT_ID, /^G-[A-Z0-9]+$/);
+  const pixel = safeId(pixelId || process.env.META_PIXEL_ID, /^\d{5,20}$/);
 
   return (
     <>

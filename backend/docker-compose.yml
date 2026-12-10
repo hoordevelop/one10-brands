@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tackle-fit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: one10
+      POSTGRES_PASSWORD: one10_dev_password
+      POSTGRES_DB: tackle_fit
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U one10 -d tackle_fit"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

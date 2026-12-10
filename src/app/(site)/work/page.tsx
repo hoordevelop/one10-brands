@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Tilt } from "@/components/motion";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import { PortfolioImage } from "@/components/portfolio-image";
-import { getPortfolio } from "@/lib/content-store";
+import { getSiteContent } from "@/lib/website-api";
 import { pageMeta } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -16,9 +16,9 @@ export async function generateMetadata() {
 }
 
 export default async function WorkPage() {
-  const [items, siteUrl] = await Promise.all([getPortfolio(), getSiteUrl()]);
-  const samples = items.filter((item) => item.sample);
-  const published = items.filter((item) => !item.sample);
+  const [site, siteUrl] = await Promise.all([getSiteContent(), getSiteUrl()]);
+  const published = site.portfolio;
+  const samples: typeof published = [];
   return (
     <div className="mx-auto max-w-6xl px-5 py-20">
       <JsonLd
@@ -36,7 +36,7 @@ export default async function WorkPage() {
       </h1>
       <Tilt>
       <p className="mt-6 max-w-2xl border border-red/40 bg-panel p-5 text-sm leading-7 text-mist">
-        The cards marked Sample are layout, not case studies. They do not name clients, partners, or results. Real projects replace them from Studio when the company is ready to show the work.
+        Published projects come from the studio. This page does not invent client names, partners, or results.
       </p>
       </Tilt>
 
@@ -47,7 +47,7 @@ export default async function WorkPage() {
             {published.map((item) => (
               <Tilt key={item.id}>
               <article className="h-full overflow-hidden border border-white/10 bg-ink">
-                <PortfolioImage id={item.imageId} alt={item.title} />
+                <PortfolioImage id={item.imageId} src={item.imageUrl} alt={item.title} />
                 <div className="p-6">
                   <h3 className="font-display text-4xl text-white">{item.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-mist">{item.summary}</p>
@@ -60,8 +60,8 @@ export default async function WorkPage() {
         </section>
       ) : null}
 
-      <section className="mt-14">
-        <h2 className="font-display text-4xl text-white">{published.length > 0 ? "Sample slots" : "Sample slots"}</h2>
+      {samples.length > 0 ? <section className="mt-14">
+        <h2 className="font-display text-4xl text-white">Sample slots</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {samples.map((item) => (
             <Tilt key={item.id}>
@@ -79,7 +79,7 @@ export default async function WorkPage() {
             </Tilt>
           ))}
         </div>
-      </section>
+      </section> : null}
 
       <div className="mt-14">
         <ButtonLink href="/contact">Start a project</ButtonLink>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { Tilt } from "@/components/motion";
 import { Eyebrow } from "@/components/ui";
-import { getServices } from "@/lib/content-store";
+import { getPublicServices } from "@/lib/website-api";
 import { pageMeta } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 }
 
 export default async function ServicesPage() {
-  const [services, siteUrl] = await Promise.all([getServices(), getSiteUrl()]);
+  const [services, siteUrl] = await Promise.all([getPublicServices(), getSiteUrl()]);
   return (
     <div className="mx-auto max-w-6xl px-5 py-20">
       <JsonLd

@@ -1,7 +1,8 @@
 import { ContactForm } from "@/components/contact-form";
+import { QuoteForm } from "@/components/quote-form";
 import { Eyebrow, Placeholder } from "@/components/ui";
-import { getPublicContact } from "@/lib/content-store";
 import { pageMeta } from "@/lib/seo";
+import { getSiteContent } from "@/lib/website-api";
 
 export async function generateMetadata() {
   return pageMeta({
@@ -13,8 +14,11 @@ export async function generateMetadata() {
 }
 
 export default async function ContactPage() {
-  const contact = await getPublicContact();
+  const site = await getSiteContent();
+  const contact = site.contact;
+  const services = site.services.map((service) => ({ slug: service.slug, name: service.name }));
   return (
+    <div>
     <div className="mx-auto grid max-w-6xl gap-14 px-5 py-20 lg:grid-cols-12">
       <div className="lg:col-span-5">
         <Eyebrow>Contact</Eyebrow>
@@ -45,8 +49,23 @@ export default async function ContactPage() {
         </div>
       </div>
       <div className="h-full rounded-xl border border-white/10 bg-panel/40 p-6 lg:col-span-7">
-        <ContactForm />
+        <ContactForm services={services} />
       </div>
+    </div>
+    {site.sections.showQuoteCta ? (
+      <section id="quote" className="mx-auto max-w-6xl px-5 pb-20">
+        <div className="rounded-xl border border-white/10 bg-panel/40 p-6">
+          <Eyebrow>Quote</Eyebrow>
+          <h2 className="mt-4 font-display text-5xl text-white">Request a quote</h2>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-mist">
+            Tell us the services, the scope, and the timing. A request is not a price and not a contract. We reply with questions or a written proposal.
+          </p>
+          <div className="mt-8">
+            <QuoteForm services={services} />
+          </div>
+        </div>
+      </section>
+    ) : null}
     </div>
   );
 }

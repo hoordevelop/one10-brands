@@ -1,15 +1,24 @@
+import { CmsArticle } from "@/components/cms-article";
 import { Eyebrow } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
+import { getPublishedPage } from "@/lib/website-api";
 
 export async function generateMetadata() {
+  const page = await getPublishedPage("terms");
   return pageMeta({
     title: "Terms",
-    description: "Draft terms for using the One10 Brands Marketing website. An inquiry is not a contract, and sample work is not a client result.",
+    description: page?.metaDescription || "Draft terms for using the One10 Brands Marketing website. An inquiry is not a contract, and sample work is not a client result.",
     path: "/terms",
   });
 }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const page = await getPublishedPage("terms");
+  if (page) return <CmsArticle page={page} />;
+  return <TermsDraft />;
+}
+
+function TermsDraft() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-20">
       <Eyebrow>Legal draft</Eyebrow>

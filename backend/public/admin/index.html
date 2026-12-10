@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>One10 Studio · Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="brand-mark">
+        <span class="brand-badge">10</span>
+        <div>
+          <div class="brand-title">ONE10 STUDIO</div>
+          <div class="brand-sub">tackle.fit Backend &amp; HAIDER Admin</div>
+        </div>
+      </div>
+      <form id="login-form" class="stack-md" novalidate>
+        <div class="field">
+          <label for="login-email">Admin Email</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="admin@tackle.fit" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••••" />
+        </div>
+        <p id="login-error" class="form-error hidden"></p>
+        <button id="login-btn" type="submit" class="btn btn-primary btn-full">Sign In to Studio</button>
+      </form>
+      <div class="login-footer">
+        <a href="/api/docs" target="_blank" rel="noopener">API Docs</a>
+        <span>&middot;</span>
+        <a href="/health" target="_blank" rel="noopener">System Health</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span class="brand-badge">10</span>
+        <div>
+          <div class="brand-title">ONE10 STUDIO</div>
+          <div class="brand-sub">tackle.fit Control</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-tab="overview">Overview</button>
+        <button class="nav-item" data-tab="website">Website Control</button>
+        <button class="nav-item" data-tab="inquiries">Inquiries</button>
+        <button class="nav-item" data-tab="quotes">Quote Requests</button>
+        <button class="nav-item" data-tab="services">Services (CMS)</button>
+        <button class="nav-item" data-tab="pages">Pages &amp; Legal</button>
+        <button class="nav-item" data-tab="content">Portfolio, FAQs &amp; Reviews</button>
+        <button class="nav-item" data-tab="security">Security, Keys &amp; Logs</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="admin-user-label" class="admin-meta"></div>
+        <div class="foot-actions">
+          <a class="btn btn-ghost btn-sm" href="/api/docs" target="_blank" rel="noopener">API Docs</a>
+          <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">OVERVIEW</h1>
+          <p id="page-subtitle" class="page-subtitle">Real-time activity across tackle.fit and HAIDER AI.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <div id="tab-content" class="content-area"></div>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title" class="modal-title">Edit</h2>
+        <button id="modal-close" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { catalog } from "@/content/catalog";
 import { contactSchema } from "@/lib/contact-schema";
 
+type ServiceOption = { slug: string; name: string };
+
 type EmailState = "sent" | "not_configured" | "failed";
 
 type FormState = {
@@ -28,7 +30,7 @@ const empty: FormState = {
   website: "",
 };
 
-export function ContactForm() {
+export function ContactForm({ services = catalog.map((item) => ({ slug: item.slug, name: item.name })) }: { services?: ServiceOption[] }) {
   const [values, setValues] = useState<FormState>(empty);
   const [challengeId, setChallengeId] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -153,7 +155,7 @@ export function ContactForm() {
       <Field label="Required service" error={fields.service} htmlFor="service">
         <select id="service" name="service" required className={inputClass} value={values.service} onChange={(event) => update("service", event.target.value)}>
           <option value="">Select a service</option>
-          {catalog.map((item) => (
+          {services.map((item) => (
             <option key={item.slug} value={item.slug}>
               {item.name}
             </option>

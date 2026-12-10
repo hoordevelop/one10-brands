@@ -1,15 +1,24 @@
+import { CmsArticle } from "@/components/cms-article";
 import { Eyebrow } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
+import { getPublishedPage } from "@/lib/website-api";
 
 export async function generateMetadata() {
+  const page = await getPublishedPage("privacy");
   return pageMeta({
     title: "Privacy Policy",
-    description: "Draft privacy notice for the One10 Brands Marketing website, including the contact form and optional analytics.",
+    description: page?.metaDescription || "Draft privacy notice for the One10 Brands Marketing website, including the contact form and optional analytics.",
     path: "/privacy",
   });
 }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const page = await getPublishedPage("privacy");
+  if (page) return <CmsArticle page={page} />;
+  return <PrivacyDraft />;
+}
+
+function PrivacyDraft() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-20">
       <Eyebrow>Legal draft</Eyebrow>

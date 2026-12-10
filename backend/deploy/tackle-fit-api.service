@@ -1,0 +1,18 @@
+[Unit]
+Description=One10 Brands tackle.fit API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=tackleapi
+Group=tackleapi
+WorkingDirectory=/opt/tackle-fit-api
+EnvironmentFile=/opt/tackle-fit-api/.env
+ExecStart=/usr/local/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

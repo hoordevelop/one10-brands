@@ -1,24 +1,18 @@
 import Link from "next/link";
-import { catalog } from "@/content/catalog";
-import { about, processSteps, whyPoints } from "@/content/story";
 import { JsonLd } from "@/components/json-ld";
 import { HeroScene } from "@/components/hero-scene";
 import { Counters, HeroGlow, Reveal, Tilt } from "@/components/motion";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import { PortfolioImage } from "@/components/portfolio-image";
-import { getFaqs, getPortfolio, getPublicContact, getServices, getTestimonials } from "@/lib/content-store";
 import { getSiteUrl } from "@/lib/site-url";
+import { getPublishedPage, getSiteContent } from "@/lib/website-api";
 
 export default async function HomePage() {
-  const [services, faqs, portfolio, testimonials, siteUrl, contact] = await Promise.all([
-    getServices(),
-    getFaqs(),
-    getPortfolio(),
-    getTestimonials(),
-    getSiteUrl(),
-    getPublicContact(),
-  ]);
-  const featured = services.slice(0, 4);
+  const [site, siteUrl, aboutPage] = await Promise.all([getSiteContent(), getSiteUrl(), getPublishedPage("about")]);
+  const { services, featured, homeFaqs, portfolio, testimonials, contact, hero, why, process, sections } = site;
+  const companyParagraphs = aboutPage?.paragraphs ?? [];
+  const [headlineLead, ...headlineRest] = hero.headline.split(/(?<=\.)\s+/);
+  const headlineTail = headlineRest.join(" ");
 
   return (
     <>
@@ -28,14 +22,14 @@ export default async function HomePage() {
           "@type": "ProfessionalService",
           name: "One10 Brands Marketing",
           url: siteUrl,
-          description: about.lede,
+          description: hero.subtitle,
           areaServed: "Worldwide",
-          knowsAbout: catalog.map((item) => item.name),
+          knowsAbout: services.map((item) => item.name),
           ...(contact.emailIsPlaceholder ? {} : { email: contact.email }),
           ...(contact.whatsappIsPlaceholder ? {} : { telephone: `+${contact.whatsappE164}` }),
         }}
       />
-      <section className="relative overflow-hidden">
+      {sections.showHero ? <section className="relative overflow-hidden">
         <HeroGlow />
         <HeroScene />
         <div
@@ -44,18 +38,16 @@ export default async function HomePage() {
         />
         <div className="relative z-10 mx-auto grid min-h-[calc(100svh-4.5rem)] max-w-6xl items-end gap-12 px-5 pt-16 pb-20 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <Eyebrow>Digital growth partner</Eyebrow>
+            <Eyebrow>{hero.eyebrow}</Eyebrow>
             <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.7rem,8vw,6.4rem)] leading-[0.88] tracking-tight text-white">
-              WE BUILD BRANDS.
-              <span className="block text-white">WE CREATE GROWTH.</span>
+              {headlineLead}
+              {headlineTail ? <span className="block text-white">{headlineTail}</span> : null}
             </h1>
-            <p className="mt-8 max-w-xl text-lg leading-8 text-mist">
-              Your Digital Growth Partner. From powerful marketing campaigns to high-performing digital experiences, we help businesses grow, connect and succeed.
-            </p>
+            <p className="mt-8 max-w-xl text-lg leading-8 text-mist">{hero.subtitle}</p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/services">Explore Our Services</ButtonLink>
-              <ButtonLink href="/contact" variant="ghost">
-                Let’s Talk
+              <ButtonLink href={hero.primaryCtaHref}>{hero.primaryCtaLabel}</ButtonLink>
+              <ButtonLink href={hero.secondaryCtaHref} variant="ghost">
+                {hero.secondaryCtaLabel}
               </ButtonLink>
             </div>
           </div>
@@ -72,11 +64,11 @@ export default async function HomePage() {
             </Tilt>
           </div>
         </div>
-      </section>
+      </section> : null}
 
       <div className="border-y border-white/10 bg-panel">
         <div className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-4">
-          {catalog.map((item) => (
+          {services.map((item) => (
             <span key={item.slug} className="text-[0.72rem] tracking-[0.16em] text-white/70 uppercase">
               {item.name}
             </span>
@@ -91,7 +83,7 @@ export default async function HomePage() {
             Marketing with a point of view, and the discipline to ship it.
           </h2>
           <div className="mt-6 space-y-4 text-base leading-8 text-mist">
-            {about.paragraphs.map((paragraph) => (
+            {(companyParagraphs.length ? companyParagraphs : [hero.subtitle]).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
@@ -107,7 +99,7 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      <section className="border-t border-white/10 bg-panel/30">
+      {sections.showServices ? <section className="border-t border-white/10 bg-panel/30">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -131,13 +123,13 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> : null}
 
-      <section id="why" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
+      {sections.showWhyOne10 ? <section id="why" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <Eyebrow>Why One10</Eyebrow>
         <h2 className="mt-4 max-w-3xl font-display text-5xl text-white sm:text-6xl">A team you can brief once.</h2>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {whyPoints.map((point) => (
+          {why.map((point) => (
             <Tilt key={point.title}>
               <article className="h-full border border-white/10 bg-ink p-6">
                 <h3 className="type-3d font-display text-3xl text-white">{point.title}</h3>
@@ -146,14 +138,14 @@ export default async function HomePage() {
             </Tilt>
           ))}
         </div>
-      </section>
+      </section> : null}
 
-      <section id="process" className="border-t border-white/10">
+      {sections.showProcess ? <section id="process" className="border-t border-white/10">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <Eyebrow>Our process</Eyebrow>
           <h2 className="mt-4 font-display text-5xl text-white sm:text-6xl">Five stages. No mystery middle.</h2>
           <ol className="mt-12 grid gap-6 lg:grid-cols-5">
-            {processSteps.map((step) => (
+            {process.map((step) => (
               <li key={step.n}>
                 <Tilt>
                   <div className="h-full border border-white/10 bg-ink p-5">
@@ -166,30 +158,26 @@ export default async function HomePage() {
             ))}
           </ol>
         </div>
-      </section>
+      </section> : null}
 
-      <section className="bg-panel/40">
+      {sections.showPortfolio ? <section className="bg-panel/40">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Eyebrow>Portfolio</Eyebrow>
-              <h2 className="mt-4 font-display text-5xl text-white">Sample frames, not client claims</h2>
+              <h2 className="mt-4 font-display text-5xl text-white">{portfolio.length ? "Selected work" : "Room for the work"}</h2>
             </div>
             <Link href="/work" className="text-sm tracking-[0.16em] text-white uppercase">
               Our work
             </Link>
           </div>
+          {portfolio.length ? (
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {portfolio.slice(0, 3).map((item) => (
               <Tilt key={item.id}>
                 <article className="h-full overflow-hidden border border-white/10 bg-ink">
-                  <PortfolioImage id={item.imageId} alt={item.title} />
+                  <PortfolioImage id={item.imageId} src={item.imageUrl} alt={item.title} />
                   <div className="p-6">
-                    {item.sample ? (
-                      <p className="text-[0.68rem] tracking-[0.2em] text-white uppercase">
-                        <span className="rounded bg-red px-1.5 py-0.5">Sample</span>
-                      </p>
-                    ) : null}
                     <h3 className="mt-3 font-display text-3xl text-white">{item.title}</h3>
                     <p className="mt-3 text-sm leading-6 text-mist">{item.summary}</p>
                   </div>
@@ -197,10 +185,13 @@ export default async function HomePage() {
               </Tilt>
             ))}
           </div>
+          ) : (
+            <p className="mt-8 max-w-2xl text-sm leading-7 text-mist">Published projects will show here. Nothing on this page is a sample client or a result.</p>
+          )}
         </div>
-      </section>
+      </section> : null}
 
-      {testimonials.length > 0 ? (
+      {sections.showTestimonials && testimonials.length > 0 ? (
         <section className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <Eyebrow>Client words</Eyebrow>
           <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -219,7 +210,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="border-t border-white/10">
+      {sections.showFaq ? <section className="border-t border-white/10">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:py-24 lg:grid-cols-2">
           <div>
             <Eyebrow>FAQ</Eyebrow>
@@ -229,7 +220,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="grid gap-3">
-            {faqs.slice(0, 4).map((item) => (
+            {homeFaqs.slice(0, 4).map((item) => (
               <details key={item.id} className="rounded-xl border border-white/10 bg-ink px-5 py-4">
                 <summary className="cursor-pointer text-lg text-white">{item.question}</summary>
                 <p className="pt-3 text-sm leading-7 text-mist">{item.answer}</p>
@@ -237,14 +228,21 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> : null}
 
       <section className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-16 sm:flex-row sm:items-center sm:py-20">
           <h2 className="max-w-xl font-display text-5xl leading-none text-white sm:text-6xl">
             Tell us what the business needs next.
           </h2>
-          <ButtonLink href="/contact">Get Started</ButtonLink>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/contact">Get Started</ButtonLink>
+            {sections.showQuoteCta ? (
+              <ButtonLink href="/contact#quote" variant="ghost">
+                Request a quote
+              </ButtonLink>
+            ) : null}
+          </div>
         </div>
       </section>
     </>

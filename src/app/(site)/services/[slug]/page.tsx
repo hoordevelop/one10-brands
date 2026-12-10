@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { catalog } from "@/content/catalog";
 import { JsonLd } from "@/components/json-ld";
 import { Tilt } from "@/components/motion";
 import { ButtonLink, Eyebrow } from "@/components/ui";
-import { getService, getServices } from "@/lib/content-store";
+import { getPublicService, getPublicServices } from "@/lib/website-api";
 import { pageMeta } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = await getService(slug);
+  const service = await getPublicService(slug);
   if (!service) return { title: "Service" };
   return pageMeta({
     title: service.name,
@@ -21,10 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [service, services, siteUrl] = await Promise.all([getService(slug), getServices(), getSiteUrl()]);
+  const [service, services, siteUrl] = await Promise.all([getPublicService(slug), getPublicServices(), getSiteUrl()]);
   if (!service) notFound();
-  const index = catalog.findIndex((item) => item.slug === service.slug);
-  const related = services.filter((item) => item.slug !== service.slug).slice(index, index + 2);
+  const index = Math.max(0, services.findIndex((item) => item.slug === service.slug));
+  const related = services.filter((item) => item.slug !== service.slug).slice(0, 2);
 
   return (
     <article className="mx-auto max-w-6xl px-5 py-20">
@@ -57,7 +56,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <Tilt key={item.title}>
               <div className="h-full border border-white/10 bg-ink p-5">
                 <h3 className="type-3d text-lg text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-mist">{item.text}</p>
+                {item.text ? <p className="mt-2 text-sm leading-7 text-mist">{item.text}</p> : null}
               </div>
             </Tilt>
           ))}

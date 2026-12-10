@@ -1,21 +1,26 @@
-import { about, processSteps, whyPoints } from "@/content/story";
+import { about } from "@/content/story";
 import { JsonLd } from "@/components/json-ld";
 import { Tilt } from "@/components/motion";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import { pageMeta } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
+import { getPublishedPage, getSiteContent } from "@/lib/website-api";
 
 export async function generateMetadata() {
+  const page = await getPublishedPage("about");
   return pageMeta({
     title: "About",
-    description:
-      "One10 Brands Marketing is a full-service digital marketing agency. Mission, vision, approach, and why companies choose the team.",
+    description: page?.metaDescription || "One10 Brands Marketing is a full-service digital marketing agency. Mission, vision, approach, and why companies choose the team.",
     path: "/about",
   });
 }
 
 export default async function AboutPage() {
-  const siteUrl = await getSiteUrl();
+  const [siteUrl, page, site] = await Promise.all([getSiteUrl(), getPublishedPage("about"), getSiteContent()]);
+  const lede = page?.subtitle || about.lede;
+  const paragraphs = page?.paragraphs.length ? page.paragraphs : about.paragraphs;
+  const whyPoints = site.why;
+  const processSteps = site.process;
   return (
     <article className="mx-auto max-w-6xl px-5 py-20">
       <JsonLd
@@ -28,13 +33,13 @@ export default async function AboutPage() {
           ],
         }}
       />
-      <Eyebrow>About</Eyebrow>
+      <Eyebrow>{page?.eyebrow || "About"}</Eyebrow>
       <h1 className="mt-4 max-w-4xl font-display text-6xl leading-[0.9] text-white sm:text-7xl">
         A growth partner for companies that want the work done properly.
       </h1>
-      <p className="mt-8 max-w-3xl text-lg leading-8 text-mist">{about.lede}</p>
+      <p className="mt-8 max-w-3xl text-lg leading-8 text-mist">{lede}</p>
       <div className="mt-6 max-w-3xl space-y-4 text-base leading-8 text-mist">
-        {about.paragraphs.map((paragraph) => (
+        {paragraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
       </div>

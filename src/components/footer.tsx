@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { catalog } from "@/content/catalog";
 import type { PublicContact } from "@/lib/content-store";
 import { Mark, Placeholder } from "@/components/ui";
 
-export function Footer({ contact }: { contact: PublicContact }) {
+export function Footer({
+  contact,
+  services,
+  adminHref = "/admin",
+}: {
+  contact: PublicContact;
+  services: { slug: string; name: string }[];
+  adminHref?: string;
+}) {
   const year = new Date().getFullYear();
   return (
     <footer className="relative z-10 border-t border-white/10 bg-ink">
@@ -17,7 +24,7 @@ export function Footer({ contact }: { contact: PublicContact }) {
         <div className="min-w-0 lg:col-span-4">
           <p className="text-[0.72rem] tracking-[0.22em] text-mist uppercase">Services</p>
           <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {catalog.map((item) => (
+            {services.map((item) => (
               <li key={item.slug}>
                 <Link href={`/services/${item.slug}`} className="text-sm text-white/80 hover:text-white">
                   {item.name}
@@ -35,7 +42,13 @@ export function Footer({ contact }: { contact: PublicContact }) {
             <li><Link href="/contact" className="hover:text-white text-white/80">Contact</Link></li>
             <li><Link href="/privacy" className="hover:text-white text-white/80">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-white text-white/80">Terms</Link></li>
-            <li><Link href="/admin" className="hover:text-white text-white/80">Admin</Link></li>
+            <li>
+              {adminHref.startsWith("http") ? (
+                <a href={adminHref} className="hover:text-white text-white/80">Admin</a>
+              ) : (
+                <Link href={adminHref} className="hover:text-white text-white/80">Admin</Link>
+              )}
+            </li>
           </ul>
         </div>
         <div className="min-w-0 lg:col-span-2">

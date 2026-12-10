@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { tackleFitRewrites } from "./backend/integration/next.config.rewrites.mjs";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -26,6 +27,9 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
+  },
+  async rewrites() {
+    return tackleFitRewrites();
   },
 };
 
