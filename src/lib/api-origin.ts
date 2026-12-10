@@ -5,7 +5,3 @@ export function serverApiOrigin() {
   const configured = process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_ORIGIN;
   return configured.replace(/\/$/, "");
 }
-
-export function adminPanelUrl() {
-  return `${serverApiOrigin()}/admin`;
-}

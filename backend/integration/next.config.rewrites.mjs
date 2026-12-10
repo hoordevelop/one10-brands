@@ -11,12 +11,17 @@ const BACKEND_API_URL = (process.env.BACKEND_API_URL || 'http://64.202.190.146:4
 /**
  * beforeFiles so these paths win over the Next route handlers.
  * /api/haider/* stays on the Next app.
- * /api/admin/haider, login, logout, content, and media stay on the Next app
- * so the existing HAIDER studio keeps working. The new API's own admin
- * routes are listed individually.
+ * /api/admin/haider and /admin/haider stay on the Next app so HAIDER settings
+ * remain available. /admin itself is the One10 Studio sign-in.
  */
 export function tackleFitRewrites() {
   const pairs = [
+    ['/admin', '/admin/'],
+    ['/admin/', '/admin/'],
+    ['/admin/:path((?!haider$).*)', '/admin/:path'],
+    ['/health', '/health'],
+    ['/api/docs', '/api/docs'],
+    ['/api/openapi.json', '/api/openapi.json'],
     ['/api/contact/:path*', '/api/contact/:path*'],
     ['/api/contact', '/api/contact'],
     ['/api/quotes/:path*', '/api/quotes/:path*'],
@@ -35,11 +40,8 @@ export function tackleFitRewrites() {
     ['/api/site-settings/:path*', '/api/site-settings/:path*'],
     ['/api/site-settings', '/api/site-settings'],
     ['/api/auth/:path*', '/api/auth/:path*'],
-    ['/api/admin/overview', '/api/admin/overview'],
-    ['/api/admin/api-keys', '/api/admin/api-keys'],
-    ['/api/admin/api-keys/:path*', '/api/admin/api-keys/:path*'],
-    ['/api/admin/audit-logs', '/api/admin/audit-logs'],
-    ['/api/admin/audit-logs/:path*', '/api/admin/audit-logs/:path*'],
+    ['/api/admin/:path((?!haider$).*)', '/api/admin/:path'],
+    ['/api/admin/:path((?!haider$).*)/:rest*', '/api/admin/:path/:rest*'],
   ];
   return {
     beforeFiles: pairs.map(([source, destination]) => ({

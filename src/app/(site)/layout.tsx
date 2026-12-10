@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Intro } from "@/components/motion";
-import { adminPanelUrl } from "@/lib/api-origin";
 import { getHaiderClientConfig } from "@/lib/haider/settings";
 import { getSiteContent } from "@/lib/website-api";
 
@@ -40,7 +39,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             children
           )}
         </main>
-        <Footer contact={site.contact} services={site.services} adminHref={adminPanelUrl()} />
+        <Footer contact={site.contact} services={site.services} />
       </div>
       {haider.enabled ? <HaiderChat config={haider} /> : null}
     </>

@@ -1,6 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+function isStudioPath(pathname: string) {
+  if (pathname === "/admin" || pathname === "/admin/") return true;
+  if (pathname.startsWith("/admin/haider")) return false;
+  return pathname.startsWith("/admin/");
+}
+
 export function proxy(request: NextRequest) {
+  if (isStudioPath(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
   const csp = [
