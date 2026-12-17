@@ -435,7 +435,7 @@ export const ONE10_SITE_SETTINGS = [
     group: 'contact',
     description: 'Public contact channels',
     value: {
-      email: 'Messamrizvi10@gmail.com',
+      email: 'one10brandsmarketing@gmail.com',
       whatsappNumber: '+97471921751',
       whatsappUrl: 'https://wa.me/97471921751',
       socialProfilesConnected: false,

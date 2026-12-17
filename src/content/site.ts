@@ -8,7 +8,7 @@ export const siteDefaults = {
   shortName: "One10",
   /** Digits only, country code included, no plus sign. Used in wa.me links. */
   whatsappE164: "97471921751",
-  email: "Messamrizvi10@gmail.com",
+  email: "one10brandsmarketing@gmail.com",
 } as const;
 
 /** Sentinel values. A saved setting that matches these is still treated as not connected. */

@@ -143,7 +143,7 @@ function buildSystemPrompt(context: Awaited<ReturnType<typeof buildHaiderBusines
       ? `Pricing policy: ${haiderCfg.pricingPolicy}`
       : 'Pricing is custom scoped. Invite prospects to share their name, business name, email, WhatsApp number, needed service, and brief goals so the One10 team can prepare a custom quote.',
     `\nDirect Contact Channels:`,
-    `- Email: ${String(contact.email ?? 'Messamrizvi10@gmail.com')}`,
+    `- Email: ${String(contact.email ?? 'one10brandsmarketing@gmail.com')}`,
     `- WhatsApp: ${String(contact.whatsappNumber ?? '+97471921751')}`,
     `\nLive Services Offered (${context.services.length}):`,
     serviceLines,
